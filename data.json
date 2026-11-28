@@ -43,13 +43,13 @@
   {
    "tool": "Replit",
    "url": "https://replit.com",
-   "free": "Starter: daily Agent credits (monthly cap), monthly cloud credits, Lite build only, 1 published app (link expires after 30 days), Replit badge",
+   "free": "Starter plan closed to new builders from Nov 2026 (new builders get a 3-day Core trial if eligible). Existing Starter users keep: limited Free Mode allowance, limited monthly cloud credits, Lite build only, 1 published app (link expires after 30 days), Replit badge",
    "paid_usd": 20,
    "paid_gbp": 15.27,
    "paid_plan": "Core, monthly ($18 billed annually)",
    "source": "https://replit.com/pricing",
-   "checked": "2026-11-23",
-   "note": "Free plan details from Replit's docs (docs.replit.com/billing/plans/starter-plan); exact credit amounts aren't published. Full build, Plan Mode and connectors need Core."
+   "checked": "2026-11-27",
+   "note": "Free plan details from Replit's docs (docs.replit.com/billing/plans/starter-plan); exact credit amounts aren't published. Full build, Plan Mode and connectors need Core. Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 27 Nov 2026)."
   },
   {
    "tool": "Base44",
@@ -304,6 +304,12 @@
    "tool": "WeWeb",
    "change": "Added to the tracker: free plan with 1M AI tokens a month and apps live on a WeWeb subdomain (1,000 sessions in total). Essential is $25/mo (£19.09), or $20/mo billed annually.",
    "source": "https://www.weweb.io/pricing"
+  },
+  {
+   "date": "2026-11-27",
+   "tool": "Replit",
+   "change": "Free Starter plan is no longer available to new builders (first seen 27 Nov; Replit says 'as of November 2026'). Eligible new builders can try Core free for 3 days instead. Existing Starter users keep a limited Free Mode allowance, limited monthly cloud credits, Lite build only and 1 published app (link expires after 30 days). Core is unchanged at $20/month ($18 billed annually).",
+   "source": "https://docs.replit.com/billing/plans/starter-plan"
   }
  ]
 }

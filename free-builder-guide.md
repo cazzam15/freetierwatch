@@ -34,7 +34,7 @@ There is no single "best" free plan. Pick by what you need to do this week, then
 - **GitHub Copilot**. Free plan: 2,000 code completions/month, limited chat and agent use, entry-level models. Cheapest paid: Pro at $10 (about £7.64)/month.
 - **Kiro** (AWS). Free plan: 50 credits/month. Cheapest paid: Pro at $20 (about £15.27)/month for 1,000 credits.
 - **Google AI Studio**. Build mode free with a modest daily quota (resets daily); web and Android apps. Higher limits with Google AI Pro at £18.99/month (UK price).
-- **Replit**. Free Starter: daily Agent credits (monthly cap), monthly cloud credits, Lite build only, **1 published app (link expires after 30 days)**, Replit badge. Cheapest paid: Core at $20 (about £15.27)/month ($18 billed annually). Full build, Plan Mode and connectors need Core.
+- **Replit**. The free Starter plan is closed to new builders (Replit docs, Nov 2026); eligible new builders get a 3-day Core trial. Existing Starter users: limited Free Mode allowance, Lite build only, **1 published app (link expires after 30 days)**, Replit badge. Cheapest paid: Core at $20 (about £15.27)/month ($18 billed annually). Full build, Plan Mode and connectors need Core. Replit checked 2026-11-27.
 
 ---
 
@@ -51,7 +51,7 @@ There is no single "best" free plan. Pick by what you need to do this week, then
 | Free code completions in an editor | **GitHub Copilot** | 2,000 completions/month on free |
 | A one-off free credit pot that does not refresh | **Rocket** | 20 free credits, one-time, never expire |
 | To learn Bubble without paying yet | **Bubble** | Free for building/testing only; launching needs Starter |
-| A published Replit app on free | **Replit** (with eyes open) | 1 published app; the link expires after 30 days |
+| A published Replit app on free | **Replit**, existing Starter users only | New builders need a Core trial or paid plan; Starter's 1 published app link expires after 30 days. Replit checked 2026-11-27 |
 
 ---
 
@@ -60,7 +60,7 @@ There is no single "best" free plan. Pick by what you need to do this week, then
 This is the question that catches people out. From the free-plan wording we track:
 
 - **Bubble free does not let you launch a live app.** The free plan is development version only. Starter (about £29.78/month, or $32 billed annually) is the cheapest paid plan that launches a live web app.
-- **Replit free lets you publish one app**, but the published link expires after 30 days and carries a Replit badge. Lite build only on free; full build needs Core.
+- **Replit's Starter plan lets existing Starter users publish one app**, but the published link expires after 30 days and carries a Replit badge. New builders can't start on Starter: it is closed to them. Lite build only on Starter; full build needs Core. Replit checked 2026-11-27.
 - **Framer free** includes a free Framer domain and 1 GB bandwidth, and is for non-commercial use.
 - **Softr free** allows unlimited apps (with the free limits above).
 - **Base44 free** allows up to 5 apps.
@@ -70,7 +70,7 @@ This is the question that catches people out. From the free-plan wording we trac
 - **v0 free** includes deploy to Vercel.
 - For **Lovable, Bolt.new, Emergent, Rocket** and the coding tools, the free row we track is about credits, tokens or quotas, not a separate "you may / may not publish" line. Always read the official pricing page (linked from each row on FreeTierWatch) before you rely on a free live URL or a custom domain.
 
-**Practical tip:** before you invest a week of building, ask: "Can I put this in front of a real user on the free plan, and for how long?" If the answer is no (Bubble) or only for 30 days (Replit free publish), plan the paid step, or pick a tool whose free row matches how you want to launch.
+**Practical tip:** before you invest a week of building, ask: "Can I put this in front of a real user on the free plan, and for how long?" If the answer is no (Bubble) or only for 30 days (Replit Starter publish, existing Starter users only; new builders can't start on Starter), plan the paid step, or pick a tool whose free row matches how you want to launch.
 
 ---
 

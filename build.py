@@ -52,12 +52,24 @@ rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
 fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>). Prices exclude VAT unless stated.'
 log="".join(f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>' for c in D["changelog"])
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
+# Hand-written FAQ answers that replace the generated "Is X free?" answer (used on every page that shows it).
+# Replit: Starter closed to new builders, per docs.replit.com/billing/plans/starter-plan (checked 27 Nov 2026).
+FAQ_OVERRIDE={"Replit":"Not for new builders. As of 27 Nov 2026, Replit's docs say the Starter plan is no longer available to new builders; eligible new users can try Core free for 3 days instead. Existing Starter users keep a limited Free Mode allowance, limited monthly cloud credits, Lite build only and 1 published app (the link expires after 30 days). Checked 2026-11-27."}
+# Short free-plan text for the home "best free plan" FAQ answer (falls back to the full free text)
+FREE_SHORT={"Replit":"Starter is closed to new builders (3-day Core trial instead)"}
+# "Checked" wording for a group of tools: one date if they match, else the usual date plus the odd ones out
+def chk_txt(ts,sep=" ("):
+    from collections import Counter
+    c=Counter(t["checked"] for t in ts); main=max(c,key=lambda d:(c[d],d)); odd=[t for t in ts if t["checked"]!=main]
+    if not odd: return main
+    return main+sep+", ".join(f'{t["tool"]} checked {t["checked"]}' for t in odd)+(")" if sep==" (" else "")
 def faqa(name):
     t=by[name]
+    if name in FAQ_OVERRIDE: return FAQ_OVERRIDE[name]
     if t["free"]=="unclear": return f'Unclear. When we last checked ({t["checked"]}), {name}\'s pricing page did not show free plan details. Its cheapest paid plan is {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month.'
     return f'Yes, {name} has a free plan: {t["free"]}. The cheapest paid plan is {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
 faq=[("Which AI app builder has the best free plan?",
-      "It depends what you are building. As of "+checked+": "+"; ".join(f'{t["tool"]}: {free_txt(t)}' for t in T if t["free"]!="unclear")+". Compare them in the table above."),
+      "It depends what you are building. As of "+chk_txt(T)+": "+"; ".join(f'{t["tool"]}: {FREE_SHORT.get(t["tool"],free_txt(t))}' for t in T if t["free"]!="unclear")+". Compare them in the table above."),
      ("Which AI app builder is cheapest to upgrade?",
       f'{cheap["tool"]} has the lowest cheapest paid plan in our table: {cheap["paid_plan"]} at ${cheap["paid_usd"]} (about £{cheap["paid_gbp"]:.2f}) a month.'+(f' Note: {cheap["note"]}' if cheap["note"] else "")),
      ("Is Lovable free?",faqa("Lovable")),("Is Bolt.new free?",faqa("Bolt.new")),("Is Replit free?",faqa("Replit"))]
@@ -196,11 +208,11 @@ cs=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name=
 '''
 os.makedirs("cheat-sheet",exist_ok=True); open("cheat-sheet/index.html","w").write(cs)
 # --- comparison pages (same layout): make_cmp writes /<cslug>/ and returns its checked date
-def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None):
+def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None,note_html=""):
     CT=[by[n] for n in names]; cchk=max(t["checked"] for t in CT)
     c_title=f"{title_base} ({month(cchk)})"
     c_h1=f"{h1_base or title_base} ({month(cchk)})"
-    c_desc=f"{desc_base} Checked {cchk}."
+    c_desc=f"{desc_base} Checked {chk_txt(CT,'; ').replace(' checked ',' ')}."
     c_qa=[(q,a(CT,cchk) if callable(a) else a) for q,a in extra_qa]+[(f"Is {n} free?",faqa(n)) for n in names]
     c_pl={"@context":"https://schema.org","@type":"WebPage","name":c_title,"url":f"{SITE}/{cslug}/","dateModified":cchk,"description":c_desc,
           "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
@@ -214,7 +226,7 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None):
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}</style></head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(c_h1)}</h1></header>
 <main><div class="box">
-<div class="wrap"><table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Plan</th><th>Last checked</th></tr></thead><tbody>{c_rows}</tbody></table></div>
+<div class="wrap"><table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Plan</th><th>Last checked</th></tr></thead><tbody>{c_rows}</tbody></table></div>{note_html}
 <p class="note">£ prices converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices exclude VAT unless stated and change often, so check before you pay. <a href="/">Compare all tools in the table</a></p>
 </div>
 {SIGNUP}
@@ -226,7 +238,8 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None):
 '''
     os.makedirs(cslug,exist_ok=True); open(f"{cslug}/index.html","w").write(cmp_page); return cchk
 cchk=make_cmp(CMP,CMP_SLUG,"Lovable vs Bolt vs Replit free plans compared",
-    "Lovable, Bolt.new and Replit side by side: free plan, cheapest paid plan in £ and $, and official pricing sources.")
+    "Lovable, Bolt.new and Replit side by side: free plan, cheapest paid plan in £ and $, and official pricing sources.",
+    note_html='\n<p>Replit closed its free Starter plan to new builders in November 2026; new builders get a 3-day Core trial instead.</p>')
 def code_cheapest(CT,cchk):
     t=min(CT,key=lambda t:t["paid_usd"])
     return f'Of these, {t["tool"]} has the cheapest paid plan: {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
@@ -246,7 +259,7 @@ FB=[("Google AI Studio","Google's suggested move for web-based, prompt-based pro
     ("Kiro","AWS's AI coding app (IDE).")]
 FT=[by[n] for n,_ in FB]; fbchk=max(t["checked"] for t in FT)
 fb_title=f"Firebase Studio is closing: free alternatives ({month(fbchk)})"
-fb_desc=f"Firebase Studio closes on 22 March 2027. Compare 8 free alternatives, including Google AI Studio and Antigravity, with paid prices in £. Checked {fbchk}."
+fb_desc=f"Firebase Studio closes on 22 March 2027. Compare 8 free alternatives, including Google AI Studio and Antigravity, with paid prices in £. Checked {chk_txt(FT).split(' (')[0]}."  # main date only: the full list would push this past 160 chars
 fb_qa=[("When does Firebase Studio close?","Google says Firebase Studio is sunsetting on 22 March 2027. New workspace creation and sign-ups have been disabled since 22 June 2026. Existing workspaces keep working until the sunset date."),
        ("What happens to apps I already deployed?","Google says apps already deployed to Firebase keep running after the sunset date, and core Firebase products such as Firestore, Authentication and App Hosting are not affected."),
        ("Where does Google suggest moving?","Google suggests Google AI Studio for web-based, prompt-based prototyping, or Google Antigravity for a local, code-first setup.")]+[(f"Is {n} free?",faqa(n)) for n,_ in FB]

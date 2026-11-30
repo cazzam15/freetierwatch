@@ -1,7 +1,7 @@
 {
  "fx": {
-  "usd_gbp": 0.7636,
-  "date": "2026-11-23",
+  "usd_gbp": 0.7634,
+  "date": "2026-11-30",
   "source": "https://open.er-api.com/v6/latest/USD"
  },
  "tools": [
@@ -15,7 +15,7 @@
    "paid_gbp": 19.09,
    "paid_plan": "Pro, monthly",
    "source": "https://lovable.dev/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Free allowance from the lovable.dev/pricing FAQ. $25 Pro price (100 credits/month, billed monthly; $21/mo billed annually) from Lovable's docs (docs.lovable.dev/introduction/subscription-plans), as the pricing page didn't show prices when fetched."
   },
   {
@@ -26,7 +26,7 @@
    "paid_gbp": 19.09,
    "paid_plan": "Pro, billed monthly",
    "source": "https://bolt.new/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": ""
   },
   {
@@ -34,10 +34,10 @@
    "url": "https://v0.app",
    "free": "7 messages/day; deploy to Vercel",
    "paid_usd": 30,
-   "paid_gbp": 22.91,
+   "paid_gbp": 22.9,
    "paid_plan": "Plus, per user/month",
    "source": "https://v0.app/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Prices exclude VAT."
   },
   {
@@ -48,7 +48,7 @@
    "paid_gbp": 15.27,
    "paid_plan": "Core, monthly ($18 billed annually)",
    "source": "https://replit.com/pricing",
-   "checked": "2026-11-27",
+   "checked": "2026-11-30",
    "note": "Free plan details from Replit's docs (docs.replit.com/billing/plans/starter-plan); exact credit amounts aren't published. Full build, Plan Mode and connectors need Core. Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 27 Nov 2026)."
   },
   {
@@ -56,10 +56,10 @@
    "url": "https://base44.com",
    "free": "25 message credits + 100 integration credits/month, up to 5 apps",
    "paid_usd": 16,
-   "paid_gbp": 12.22,
+   "paid_gbp": 12.21,
    "paid_plan": "Starter, billed annually",
    "source": "https://base44.com/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Starter is $16/mo billed annually; monthly price not shown (page says annual = 20% off, implying $20).",
    "aff_url": "https://base44.pxf.io/c/7982449/3980634/25619?trafcat=lp&prompt_text=null"
   },
@@ -71,29 +71,29 @@
    "paid_gbp": 6.11,
    "paid_plan": "Plus (Grok models only)",
    "source": "https://cursor.com/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Plus includes Grok models only; Premium is $30/mo."
   },
   {
    "tool": "Windsurf",
-   "url": "https://windsurf.com",
+   "url": "https://devin.ai/desktop",
    "free": "Light agent quota, unlimited Tab completions and inline edits",
    "paid_usd": 20,
    "paid_gbp": 15.27,
    "paid_plan": "Pro, monthly",
    "source": "https://devin.ai/pricing",
-   "checked": "2026-11-23",
-   "note": "Windsurf is now called Devin Desktop (renamed June 2026); windsurf.com/pricing redirects to devin.ai/pricing."
+   "checked": "2026-11-30",
+   "note": "Windsurf is now called Devin Desktop (renamed June 2026); windsurf.com now redirects to devin.ai/desktop and pricing is on devin.ai/pricing. Devin says existing plans and pricing stay the same."
   },
   {
    "tool": "Framer",
    "url": "https://www.framer.com",
-   "free": "500 AI credits to try, free Framer domain, 1 GB bandwidth",
+   "free": "500 AI credits to try, free Framer domain, 5 GB bandwidth, 1 automation",
    "paid_usd": 10,
-   "paid_gbp": 7.64,
+   "paid_gbp": 7.63,
    "paid_plan": "Basic, per month (yearly billing)",
    "source": "https://www.framer.com/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Price shown with yearly billing selected. Free plan is for non-commercial use."
   },
   {
@@ -102,10 +102,10 @@
    "aff_url": "https://get.softr.io/zluqvhb90jln-zceww9",
    "free": "5 AI credits/month, unlimited apps, 5K database records",
    "paid_usd": 19,
-   "paid_gbp": 14.51,
+   "paid_gbp": 14.5,
    "paid_plan": "Basic, per month billed yearly ($25 billed monthly)",
    "source": "https://www.softr.io/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "$19/mo is the yearly-billing price ($228/year); Basic is $25 billed monthly (from the pricing page's own price data)."
   },
   {
@@ -116,7 +116,7 @@
    "paid_gbp": 19.09,
    "paid_plan": "Basic (GlideOS), monthly, 100 credits",
    "source": "https://www.glideapps.com/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "GlideOS plans; Glide Classic has separate pricing."
   },
   {
@@ -127,7 +127,7 @@
    "paid_gbp": 18.99,
    "paid_plan": "Google AI Pro, monthly (UK price £18.99)",
    "source": "https://one.google.com/intl/en_gb/about/google-ai-plans/",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "No separate AI Studio plan: Google AI Pro gives higher daily AI Studio quotas (£18.99 is Google's UK price, not converted; $19.99 in the US). Android apps built in AI Studio can be published to a Google Play testing track (Play developer account needed), and since 13 Oct 2026 Google Play lets you run personal AI Studio apps on your own phone without a developer account (rolling out to select markets, starting with the US)."
   },
   {
@@ -138,7 +138,7 @@
    "paid_gbp": 15.27,
    "paid_plan": "Standard, monthly ($17 billed annually), 100 credits",
    "source": "https://emergent.sh/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Standard is $20/mo billed monthly or $17/mo billed yearly; extra credits can be bought."
   },
   {
@@ -149,7 +149,7 @@
    "paid_gbp": 19.09,
    "paid_plan": "Pro, monthly, 100 credits/month",
    "source": "https://www.rocket.new/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Higher tier 'Rocket' is $50/month for 250 credits. The free allowance is a one-off pot, not a monthly refresh."
   },
   {
@@ -157,10 +157,10 @@
    "url": "https://github.com/features/copilot",
    "free": "2,000 code completions/month, limited chat and agent use, entry-level models",
    "paid_usd": 10,
-   "paid_gbp": 7.64,
+   "paid_gbp": 7.63,
    "paid_plan": "Pro, per month",
    "source": "https://github.com/features/copilot/plans",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Pro gives unlimited completions plus a monthly pool of GitHub AI Credits for chat and agents (1 credit = $0.01). Pro+ is $39/month."
   },
   {
@@ -171,18 +171,18 @@
    "paid_gbp": 15.27,
    "paid_plan": "Pro, per user/month, 1,000 credits",
    "source": "https://kiro.dev/pricing/",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Kiro is an AI coding app (IDE) from AWS. First upgrade to Pro gives the rest of that month free plus 500 trial credits. Extra credits $0.04 each. Prices exclude VAT. Teams of 2 or more can pool credits: $20 per seat a month, 500 credits per seat."
   },
   {
    "tool": "Google Antigravity",
    "url": "https://antigravity.google",
-   "free": "Individual plan $0: app, CLI and IDE extensions, baseline agent quota refreshed weekly; Gemini 3.8 Flash (Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b listed until 30 Nov 2026)",
+   "free": "Individual plan $0: app, CLI and IDE extensions, baseline agent quota refreshed weekly; Gemini 4 Hydrogen (Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b still listed on 30 Nov 2026 but marked for removal that day)",
    "paid_usd": 19.99,
    "paid_gbp": 18.99,
    "paid_plan": "Google AI Pro, monthly (UK price £18.99)",
    "source": "https://antigravity.google/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Google's agent-first coding app (app, CLI and IDE extensions). No separate Antigravity subscription: Google AI Pro gives a bigger agent quota refreshed every 5 hours, newer Gemini 4 and Claude 5.5 models and optional AI credit overages (£18.99 is Google's UK price, not converted; $19.99 in the US). Google AI Ultra (from £79.99/month in the UK) gives the highest limits.",
    "gbp_native": true
   },
@@ -191,10 +191,10 @@
    "url": "https://bubble.io",
    "free": "500 AI credits/month, 50K workload units/month, development version only (no live app)",
    "paid_usd": 39,
-   "paid_gbp": 29.78,
+   "paid_gbp": 29.77,
    "paid_plan": "Starter (web), monthly ($32 billed annually), 1,000 AI credits",
    "source": "https://bubble.io/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Free plan is for building and testing; you need Starter to launch a live app. AI credits refresh on the 1st of each month and don't roll over. Mobile and web+mobile plans cost more."
   },
   {
@@ -205,7 +205,7 @@
    "paid_gbp": 4.58,
    "paid_plan": "Starter, per month billed yearly ($72 a year), 10K AI credits/month",
    "source": "https://www.taskade.com/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Builds apps, AI agents and automations from a prompt, or you clone a ready-made app kit. Free apps stay live, but Free starts with no AI credits, so building from a prompt needs earned credits or a paid plan. Starter removes the Taskade watermark."
   },
   {
@@ -216,8 +216,30 @@
    "paid_gbp": 19.09,
    "paid_plan": "Essential, monthly ($20 billed annually), 10M AI tokens/month",
    "source": "https://www.weweb.io/pricing",
-   "checked": "2026-11-23",
+   "checked": "2026-11-30",
    "note": "Visual drag-and-drop web app builder with a built-in AI assistant (WeWeb AI) that generates pages, logic and designs using your monthly AI tokens. Free apps go live on a WeWeb subdomain with 1,000 sessions in total. Essential adds code export, GitHub sync and self-hosting; your own domain needs a paid WeWeb Cloud hosting plan, billed per app on top."
+  },
+  {
+   "tool": "FlutterFlow",
+   "url": "https://www.flutterflow.io",
+   "free": "A free AI allowance; 2 projects; web deployment on up to 2 free subdomains (no custom domain or app store deployment)",
+   "paid_usd": 39,
+   "paid_gbp": 29.77,
+   "paid_plan": "Basic, monthly ($29/mo billed yearly)",
+   "source": "https://www.flutterflow.io/pricing",
+   "checked": "2026-11-30",
+   "note": "Visual builder for mobile and web apps (built on Flutter) with one AI allowance shared between FlutterFlow and FlutterFlow Studio (the new name for its visual builder). FlutterFlow doesn't give the free AI allowance as a number. Basic adds unlimited projects, 1 free custom domain and one-click Apple and Google Play store deployment; pushing code to GitHub needs Pro ($80/month)."
+  },
+  {
+   "tool": "Automo Build",
+   "url": "https://automo.build",
+   "free": "40 credits/month, no card; unlimited projects; publish to the web with a Built with Automo badge; built-in backend; custom domains",
+   "paid_usd": 17.5,
+   "paid_gbp": 13.36,
+   "paid_plan": "Pro, per month, 200 credits/month",
+   "source": "https://automo.build/pricing",
+   "checked": "2026-11-30",
+   "note": "AI app builder with a built-in backend (database, sign-in and storage). Unusually, the free plan lets you publish on your own custom domain, with a Built with Automo badge. Pro removes the badge and adds branches, a built-in QA agent and a choice of backend (managed Supabase, Convex or your own)."
   }
  ],
  "changelog": [
@@ -310,6 +332,30 @@
    "tool": "Replit",
    "change": "Free Starter plan is no longer available to new builders (first seen 27 Nov; Replit says 'as of November 2026'). Eligible new builders can try Core free for 3 days instead. Existing Starter users keep a limited Free Mode allowance, limited monthly cloud credits, Lite build only and 1 published app (link expires after 30 days). Core is unchanged at $20/month ($18 billed annually).",
    "source": "https://docs.replit.com/billing/plans/starter-plan"
+  },
+  {
+   "date": "2026-11-30",
+   "tool": "Google Antigravity",
+   "change": "On 30 Nov the free Individual plan lists a new model, Gemini 4 Hydrogen. Google now marks Gemini 3.8 Flash as well as Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b with 'Will be removed on November 30, 2026'; they were still listed on the page when checked that morning. Google AI Pro is still £18.99/mo in the UK.",
+   "source": "https://antigravity.google/pricing"
+  },
+  {
+   "date": "2026-11-30",
+   "tool": "Framer",
+   "change": "Free plan bandwidth raised from 1 GB to 5 GB, and the free plan now includes 1 automation. Basic is still $10/mo with yearly billing.",
+   "source": "https://www.framer.com/pricing"
+  },
+  {
+   "date": "2026-11-30",
+   "tool": "FlutterFlow",
+   "change": "Added to the tracker: free plan with a free AI allowance, 2 projects and web deployment on up to 2 free subdomains. Basic is $39/mo (£29.77), or $29/mo billed yearly.",
+   "source": "https://www.flutterflow.io/pricing"
+  },
+  {
+   "date": "2026-11-30",
+   "tool": "Automo Build",
+   "change": "Added to the tracker: free plan with 40 credits a month, publishing with a Built with Automo badge and custom domains. Pro is $17.50/mo (£13.36) for 200 credits.",
+   "source": "https://automo.build/pricing"
   }
  ]
 }

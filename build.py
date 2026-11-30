@@ -146,6 +146,11 @@ TOOL_EXTRA={"Google Antigravity":{
        ("Is there a separate Antigravity subscription?","No. Higher Antigravity limits come with a Google AI plan: Google AI Pro (£18.99/month in the UK) or Google AI Ultra (from £79.99/month in the UK)."),
        ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]},
  # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
+ # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing, checked 30 Nov 2026.
+ "Emergent":{
+ "title":"Is Emergent Free? Free Plan & Price in £ (Nov 2026)",
+ "desc":"Yes: Emergent's free plan gives 10 credits a month for web and mobile apps. Cheapest paid plan is Standard at $20 (about £15.27) a month. Checked 30 Nov 2026.",
+ "qa":[("Is Emergent cheaper if I pay yearly?","Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked 30 Nov 2026.")]},
  "Windsurf":{
  "title":"Windsurf (now Devin Desktop) free plan & price in £ (Nov 2026)",
  "desc":"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about £15.27)/month. Checked 30 Nov 2026."},

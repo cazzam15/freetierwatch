@@ -23,18 +23,20 @@ DL=f'<!--dl--><p class="note"><a href="{CS_PDF}">Already subscribed? Download th
 SIGNUP=f'<!--signup--><section class="box signup">{NEWS_TOP}\n{BEEHIIV}\n{DL}</section><!--/signup-->'
 def news_box(head=None): return f'<section class="box">{head or NEWS_TOP}\n{BEEHIIV}\n{DL}\n{SLACK_P}</section>'
 NEWS_BOX=news_box()
+# US$ price text: whole dollars as "25", others with 2 decimals ("17.50", "19.99")
+def U(x): return str(int(x)) if float(x).is_integer() else f"{x:.2f}"
 def free_txt(t): return "Unclear (not shown on the pricing page when checked)" if t["free"]=="unclear" else t["free"]
 # Meta description <= 160 chars (search engines cut longer ones). Use the full line if it fits,
 # else the first part of the free plan and the paid plan name, else just the paid plan.
 def tool_desc(t):
-    full=f'{t["tool"]} free plan: {free_txt(t)}. Cheapest paid: {t["paid_plan"]}, ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f})/month. Checked {t["checked"]}.'
+    full=f'{t["tool"]} free plan: {free_txt(t)}. Cheapest paid: {t["paid_plan"]}, ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f})/month. Checked {t["checked"]}.'
     if len(full)<=160: return full
     plan=re.split(r",| \(",t["paid_plan"])[0]
     parts=[s.strip() for s in re.split(r";|, (?![^(]*\))",free_txt(t).rstrip("."))]
     best=f'{t["tool"]} free plan explained, plus the cheapest paid plan ({plan}, about £{t["paid_gbp"]:.2f}/month). Checked {t["checked"]}.'
     for n in range(1,len(parts)+1):
         free=", ".join(parts[:n])
-        for paid in (f'{plan}, about £{t["paid_gbp"]:.2f}/month', f'{plan}, ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f})/month'):
+        for paid in (f'{plan}, about £{t["paid_gbp"]:.2f}/month', f'{plan}, ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f})/month'):
             d=f'{t["tool"]} free plan: {free}. Cheapest paid: {paid}. Checked {t["checked"]}.'
             if len(d)<=160 and len(d)>len(best): best=d
     return best
@@ -47,14 +49,14 @@ def row(t):
     return (f'<tr><td>{link}{E(t["tool"])}</a>{aff_label}'
             f'<div class="note"><a href="/{slug(t["tool"])}/">{E(t["tool"])} free plan details</a></div></td>'
             f'<td>{f}{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div></td>'
-            f'<td>${t["paid_usd"]}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
+            f'<td>${U(t["paid_usd"])}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
 rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
 fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>). Prices exclude VAT unless stated.'
 log="".join(f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>' for c in D["changelog"])
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
 # Hand-written FAQ answers that replace the generated "Is X free?" answer (used on every page that shows it).
-# Replit: Starter closed to new builders, per docs.replit.com/billing/plans/starter-plan (checked 27 Nov 2026).
-FAQ_OVERRIDE={"Replit":"Not for new builders. As of 27 Nov 2026, Replit's docs say the Starter plan is no longer available to new builders; eligible new users can try Core free for 3 days instead. Existing Starter users keep a limited Free Mode allowance, limited monthly cloud credits, Lite build only and 1 published app (the link expires after 30 days). Checked 2026-11-27."}
+# Replit: Starter closed to new builders, per docs.replit.com/billing/plans/starter-plan (checked 30 Nov 2026).
+FAQ_OVERRIDE={"Replit":"Not for new builders. As of 30 Nov 2026, Replit's docs say the Starter plan is no longer available to new builders; eligible new users can try Core free for 3 days instead. Existing Starter users keep a limited Free Mode allowance, limited monthly cloud credits, Lite build only and 1 published app (the link expires after 30 days). Checked 2026-11-30."}
 # Short free-plan text for the home "best free plan" FAQ answer (falls back to the full free text)
 FREE_SHORT={"Replit":"Starter is closed to new builders (3-day Core trial instead)"}
 # "Checked" wording for a group of tools: one date if they match, else the usual date plus the odd ones out
@@ -66,12 +68,12 @@ def chk_txt(ts,sep=" ("):
 def faqa(name):
     t=by[name]
     if name in FAQ_OVERRIDE: return FAQ_OVERRIDE[name]
-    if t["free"]=="unclear": return f'Unclear. When we last checked ({t["checked"]}), {name}\'s pricing page did not show free plan details. Its cheapest paid plan is {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month.'
-    return f'Yes, {name} has a free plan: {t["free"]}. The cheapest paid plan is {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
+    if t["free"]=="unclear": return f'Unclear. When we last checked ({t["checked"]}), {name}\'s pricing page did not show free plan details. Its cheapest paid plan is {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month.'
+    return f'Yes, {name} has a free plan: {t["free"]}. The cheapest paid plan is {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
 faq=[("Which AI app builder has the best free plan?",
       "It depends what you are building. As of "+chk_txt(T)+": "+"; ".join(f'{t["tool"]}: {FREE_SHORT.get(t["tool"],free_txt(t))}' for t in T if t["free"]!="unclear")+". Compare them in the table above."),
      ("Which AI app builder is cheapest to upgrade?",
-      f'{cheap["tool"]} has the lowest cheapest paid plan in our table: {cheap["paid_plan"]} at ${cheap["paid_usd"]} (about £{cheap["paid_gbp"]:.2f}) a month.'+(f' Note: {cheap["note"]}' if cheap["note"] else "")),
+      f'{cheap["tool"]} has the lowest cheapest paid plan in our table: {cheap["paid_plan"]} at ${U(cheap["paid_usd"])} (about £{cheap["paid_gbp"]:.2f}) a month.'+(f' Note: {cheap["note"]}' if cheap["note"] else "")),
      ("Is Lovable free?",faqa("Lovable")),("Is Bolt.new free?",faqa("Bolt.new")),("Is Replit free?",faqa("Replit"))]
 CMP=["Lovable","Bolt.new","Replit"]; CMP_SLUG="lovable-vs-bolt-vs-replit"
 CODE=["Cursor","Windsurf","GitHub Copilot","Kiro","Google Antigravity"]; CODE_SLUG="free-ai-coding-tools"
@@ -83,7 +85,7 @@ faqhtml=('<section id="faq"><h2>FAQ</h2>'+"".join(f'<h3>{E(q)}</h3><p>{E(a)}</p>
 def jsonld(x): return '<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>'
 def faqld(qa): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qa]}
 def gbpa(t):
-    p=f'{t["tool"]}\'s cheapest paid plan is {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month'
+    p=f'{t["tool"]}\'s cheapest paid plan is {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month'
     # Google's own UK prices (Google AI Studio, or any tool with "gbp_native": true) are not conversions
     if t.get("gbp_native") or t["tool"]=="Google AI Studio": return f'{p}. £{t["paid_gbp"]:.2f} is Google\'s own UK price, not a conversion. Checked {t["checked"]}.'
     return f'{p}, converted at 1 USD = {FX["usd_gbp"]} GBP on {FX["date"]}. Checked {t["checked"]}.'
@@ -126,23 +128,48 @@ h=h.replace("<!--/newshead-->\n"+BEEHIIV,"<!--/newshead-->\n"+BEEHIIV+"\n"+DL,1)
 open("index.html","w").write(h)
 css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Optional extra content for single tool pages (title/desc override, extra HTML under the main box, extra FAQs).
-# Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page, checked 23 Nov 2026.
+# Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page, checked 30 Nov 2026.
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
 TOOL_EXTRA={"Google Antigravity":{
  "title":"Google Antigravity pricing in £ (Nov 2026): is it free?",
- "desc":"Is Google Antigravity free? What the free Individual plan includes, and what Google AI Pro (£18.99) and Ultra (from £79.99) add. Checked 23 Nov 2026.",
+ "desc":"Is Google Antigravity free? What the free Individual plan includes, and what Google AI Pro (£18.99) and Ultra (from £79.99) add. Checked 30 Nov 2026.",
  "html":(f'<section class="box"><h2>Antigravity plans</h2>'
   '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style><div class="wrap"><table class="nosort"><thead><tr><th>Plan</th><th>UK price</th><th>What you get in Antigravity</th></tr></thead><tbody>'
-  '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI and IDE extensions; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini 3.8 Flash (Claude Sonnet 4.6, Opus 4.6 and GPT-OSS-120b until 30 Nov 2026)</td></tr>'
+  '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI and IDE extensions; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini 4 Hydrogen (Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b still listed on 30 Nov 2026 but marked for removal that day)</td></tr>'
   '<tr><td>Google AI Pro</td><td>£18.99/month</td><td>Generous agent quota refreshed every 5 hours and higher weekly limits; /boost deep reasoning, multi-agent teamwork, Remote Control; Gemini 4 models and Claude Sonnet/Opus 5.5; optional AI credit overages</td></tr>'
   '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; Gemini 4 Carbon; full access to third-party partner models and AI credit overages</td></tr>'
   '</tbody></table></div>'
-  f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked 23 Nov 2026.</p>'
+  f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked 30 Nov 2026.</p>'
   '<p>There is no separate Antigravity subscription. The free Individual plan is the starting point, and higher limits come with a Google AI plan: Google AI Pro at £18.99/month or Google AI Ultra from £79.99/month in the UK. Google\'s pricing page says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can\'t use them; work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.</p>'
   f'<p><a href="/{CODE_SLUG}/">Compare free AI coding tools</a> · <a href="/{FB_SLUG}/">Firebase Studio is closing: free alternatives</a></p></section>'),
- "qa":[("What do you lose on the free plan on 30 November 2026?","Google's Antigravity pricing page says Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b will be removed from the free Individual plan on 30 November 2026. Gemini 3.8 Flash stays listed. Checked 23 Nov 2026."),
+ "qa":[("What changes on the free plan on 30 November 2026?","Google's Antigravity pricing page marks Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b as 'Will be removed on November 30, 2026'. On the morning of 30 November they were still listed, alongside a newer model, Gemini 4 Hydrogen. Checked 30 Nov 2026."),
        ("Is there a separate Antigravity subscription?","No. Higher Antigravity limits come with a Google AI plan: Google AI Pro (£18.99/month in the UK) or Google AI Ultra (from £79.99/month in the UK)."),
-       ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]}}
+       ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]},
+ # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
+ "Windsurf":{
+ "title":"Windsurf (now Devin Desktop) free plan & price in £ (Nov 2026)",
+ "desc":"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about £15.27)/month. Checked 30 Nov 2026."},
+ # Softr pricing page (all from softr.io/pricing "Plans at a glance", checked 30 Nov 2026; £ at 0.7634).
+ "Softr":{
+ "title":"Softr pricing in £ (Nov 2026): free plan, Basic, Pro and Business",
+ "desc":"Softr pricing in pounds: what the free plan includes, and what Basic (from about £14.50/month), Pro and Business add. Checked 30 Nov 2026.",
+ "html":(f'<section class="box"><h2>Softr plans</h2>'
+  '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style><div class="wrap"><table class="nosort"><thead><tr><th>Plan</th><th>Billed annually</th><th>Billed monthly</th><th>Builders</th><th>App users</th><th>Database records</th><th>Workflow actions</th><th>AI credits/month</th></tr></thead><tbody>'
+  '<tr><td>Free</td><td>£0</td><td>£0</td><td>Up to 3</td><td>5</td><td>5K</td><td>500/mo</td><td>5</td></tr>'
+  '<tr><td>Basic</td><td>$19 (about £14.50)/mo, $228 a year</td><td>$25 (about £19.09)/mo</td><td>1 included</td><td>Team: 5 + Client: 5</td><td>50K</td><td>2.5K/mo</td><td>10</td></tr>'
+  '<tr><td>Pro</td><td>$99 (about £75.58)/mo, $1,188 a year</td><td>$119 (about £90.84)/mo</td><td>2 included</td><td>Team: 10 + Client: 50</td><td>500K</td><td>10K/mo</td><td>50</td></tr>'
+  '<tr><td>Business</td><td>$329 (about £251.16)/mo, $3,948 a year</td><td>$395 (about £301.54)/mo</td><td>3 included</td><td>Team: 30 + Client: 100</td><td>1M</td><td>25K/mo</td><td>100</td></tr>'
+  '</tbody></table></div>'
+  '<p>Enterprise: custom pricing (contact sales).</p>'
+  '<p class="note">All prices in USD, excluding tax. Annual prices are the per-month rate when you pay for a year up front. £ converted at 1 USD = 0.7634 GBP. Source: <a href="https://www.softr.io/pricing" target="_blank" rel="noopener">Softr pricing</a>. Checked 30 Nov 2026.</p>'
+  '<h2>What the free plan gives you</h2>'
+  '<p>Softr\'s free plan includes "Unlimited Apps, Databases, Workflows, and Agents", within the limits in the table above. Free apps run on Softr domains with a Softr badge, and there\'s no custom domain on Free. Basic adds a custom domain (1 included), removes Softr branding, and adds automated database backup and more workflow actions.</p>'
+  '<h2>Add-ons</h2>'
+  '<p>Extra custom domains cost $13/month billed annually or $15/month billed monthly. AI credit packs start at $10/month for 100 credits. Extra builders on Basic cost $5/month billed annually or $6/month billed monthly.</p>'
+  f'<p><a href="/glide/">Glide free plan</a> · <a href="/weweb/">WeWeb free plan</a> · <a href="/{GUIDE_SLUG}/">Free guide: which free AI app builder should I pick?</a></p></section>'),
+ "qa":[("How much does Softr cost per month?","Softr Basic is $19/month billed annually (about £14.50) or $25 billed monthly (about £19.09). Pro is $99/month billed annually or $119 billed monthly, and Business is $329/month billed annually or $395 billed monthly. Prices are in USD, excluding tax. Checked 30 Nov 2026."),
+       ("Does Softr's free plan include a custom domain?","No. Free apps use Softr domains with a Softr badge. Basic includes 1 custom domain and removes the Softr branding."),
+       ("How many AI credits does Softr's free plan include?","5 a month (Basic 10, Pro 50, Business 100). Extra AI credit packs start at $10/month for 100 credits.")]}}
 # --- tool pages
 for t in T:
     s=slug(t["tool"]); X=TOOL_EXTRA.get(t["tool"],{}); title=X.get("title") or f'{t["tool"]} free plan & price in £ ({month(t["checked"])})'
@@ -168,7 +195,7 @@ for t in T:
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
 <main><div class="box">
 <h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
-<h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> (${t["paid_usd"]} US) · {E(t["paid_plan"])}</p>
+<h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> (${U(t["paid_usd"])} US) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}
 <p class="note">Last checked: {E(t["checked"])}. Converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices change often, so check before you pay.</p>
 <p><a href="{E(t["source"])}" target="_blank" rel="noopener">Official {E(t["tool"])} pricing page</a> · <a href="/">Compare all tools in the table</a></p>{aff}
@@ -217,7 +244,7 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None,note_html
     c_pl={"@context":"https://schema.org","@type":"WebPage","name":c_title,"url":f"{SITE}/{cslug}/","dateModified":cchk,"description":c_desc,
           "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
     c_rows="".join(f'<tr><td><a href="/{slug(t["tool"])}/">{E(t["tool"])}</a></td><td>{E(free_txt(t))}</td>'
-                   f'<td>£{t["paid_gbp"]:.2f}<div class="note">${t["paid_usd"]}</div></td><td>{E(t["paid_plan"])}</td>'
+                   f'<td>£{t["paid_gbp"]:.2f}<div class="note">${U(t["paid_usd"])}</div></td><td>{E(t["paid_plan"])}</td>'
                    f'<td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">official pricing</a></div></td></tr>' for t in CT)
     cmp_page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(c_title)}</title><meta name="description" content="{E(c_desc)}"><link rel="canonical" href="{SITE}/{cslug}/">
@@ -242,7 +269,7 @@ cchk=make_cmp(CMP,CMP_SLUG,"Lovable vs Bolt vs Replit free plans compared",
     note_html='\n<p>Replit closed its free Starter plan to new builders in November 2026; new builders get a 3-day Core trial instead.</p>')
 def code_cheapest(CT,cchk):
     t=min(CT,key=lambda t:t["paid_usd"])
-    return f'Of these, {t["tool"]} has the cheapest paid plan: {t["paid_plan"]} at ${t["paid_usd"]} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
+    return f'Of these, {t["tool"]} has the cheapest paid plan: {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
 code_chk=make_cmp(CODE,CODE_SLUG,"Free AI coding tools: Cursor, Windsurf, Copilot",
     "Free plans of 5 AI coding tools side by side (Cursor, Windsurf, GitHub Copilot, Kiro, Antigravity), with the cheapest paid plan in £ and $.",
     [("Which free AI coding tool is cheapest to upgrade?",code_cheapest)],
@@ -321,9 +348,9 @@ def md_html(md):
                 out.append(f"<p>{md_inline(' '.join(para))}</p>")
     return "\n".join(out)
 g_md=open("free-builder-guide.md").read(); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-11-23"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+G_CHECKED="2026-11-30"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
-g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked 23 Nov 2026."
+g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked 30 Nov 2026."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,
       "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
 guide=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

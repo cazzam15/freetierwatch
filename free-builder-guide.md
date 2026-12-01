@@ -30,7 +30,7 @@ There is no single "best" free plan. Pick by what you need to do this week, then
 
 **If you want an AI coding app (IDE) rather than a hosted app builder**
 
-- **Google Antigravity**. Free Individual plan: app, CLI and IDE extensions with a baseline agent quota refreshed weekly. The free card now lists Gemini 4 Hydrogen; Google marks Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b for removal on 30 Nov 2026. Higher limits with Google AI Pro at Google's UK price of £18.99/month.
+- **Google Antigravity**. Free Individual plan: app, CLI and IDE extensions with a baseline agent quota refreshed weekly. Since 30 Nov 2026 the free card lists one model, Gemini 4 Hydrogen. Higher limits with Google AI Pro at Google's UK price of £18.99/month.
 - **Cursor**. Free plan: limited agent and chat requests. Cheapest paid: Plus (Grok models only) at $8 (about £6.11)/month; Premium is $30/month.
 - **Windsurf** (now Devin Desktop). Free plan: light agent quota, unlimited Tab completions and inline edits. Cheapest paid: Pro at $20 (about £15.27)/month.
 - **GitHub Copilot**. Free plan: 2,000 code completions/month, limited chat and agent use, entry-level models. Cheapest paid: Pro at $10 (about £7.63)/month.

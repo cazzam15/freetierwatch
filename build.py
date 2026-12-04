@@ -45,6 +45,15 @@ def billing_note(t):
     if t.get("billing")!="annual": return "Billed monthly"
     up_gbp=t["paid_gbp"]*12
     return f'Monthly equivalent of a yearly plan: ${U(t["paid_usd"]*12)} (about £{up_gbp:.2f}) paid upfront'
+# "Can I publish for free?": short answer + text + source, checked separately from the free plan line
+def pub_txt(t):
+    P=t.get("publish")
+    return f'{P["answer"]}. {P["text"]} Checked {P["checked"]}.' if P else ""
+def pub_html(t,label=True):
+    P=t.get("publish")
+    if not P: return ""
+    lab="Publish free? " if label else ""
+    return f'{lab}<strong>{E(P["answer"])}</strong>: {E(P["text"])} <a href="{E(P["source"])}" target="_blank" rel="noopener">source</a>'
 def row(t):
     f='<span class="unclear">Unclear</span>' if t["free"]=="unclear" else E(t["free"])
     n=f'<div class="note">{E(t["note"])}</div>' if t["note"] else ""
@@ -54,7 +63,7 @@ def row(t):
     sk=" ".join(f'data-{k}="{E(t[k])}"' for k in ("tool","free","paid_gbp","paid_usd","checked"))
     return (f'<tr {sk}><td>{link}{E(t["tool"])}</a>{aff_label}'
             f'<div class="note"><a href="/{slug(t["tool"])}/">{E(t["tool"])} free plan details</a></div></td>'
-            f'<td>{f}{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
+            f'<td>{f}<div class="note">{pub_html(t)}</div>{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
             f'<td>${U(t["paid_usd"])}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
 rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
 fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>). Prices exclude VAT unless stated.'
@@ -206,7 +215,7 @@ for t in T:
     desc=X.get("desc") or tool_desc(t)
     pl={"@context":"https://schema.org","@type":"WebPage","name":title,"url":f"{SITE}/{s}/","dateModified":t["checked"],"description":desc,
         "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
-    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+X.get("qa",[])
+    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+([(f'Can I publish a {t["tool"]} app for free?',pub_txt(t))] if t.get("publish") else [])+X.get("qa",[])
     crumbs={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"FreeTierWatch","item":SITE+"/"},
         {"@type":"ListItem","position":2,"name":t["tool"],"item":f"{SITE}/{s}/"}]}
@@ -225,6 +234,7 @@ for t in T:
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
 <main><div class="box">
 <h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
+{f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
 <h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> (${U(t["paid_usd"])} US) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}
 <p class="note">Last checked: {E(t["checked"])}. Converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices change often, so check before you pay.</p>
@@ -377,8 +387,12 @@ def md_html(md):
                 while i<len(lines) and lines[i].strip() and not re.match(r"(## |- |\d+\. |\||---$)",lines[i]): para.append(lines[i]); i+=1
                 out.append(f"<p>{md_inline(' '.join(para))}</p>")
     return "\n".join(out)
-g_md=open("free-builder-guide.md").read(); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-11-30"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+g_md=open("free-builder-guide.md").read()
+# "Which free plans let you publish?" table, generated from data.json so it matches the tool pages
+_PO={"Yes":0,"No":1,"Not stated":2,"No hosting":3}
+g_md=g_md.replace("{{PUBLISH_TABLE}}","| Tool | Publish free? | Details |\n|---|---|---|\n"+"\n".join(
+    f'| **{t["tool"]}** | {t["publish"]["answer"]} | {t["publish"]["text"].replace("|","/")} |' for t in sorted((t for t in T if t.get("publish")),key=lambda t:(_PO.get(t["publish"]["answer"],9),t["tool"].lower())))); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
+G_CHECKED="2026-12-04"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
 g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked 30 Nov 2026."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,

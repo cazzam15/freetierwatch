@@ -40,19 +40,30 @@ def tool_desc(t):
             d=f'{t["tool"]} free plan: {free}. Cheapest paid: {paid}. Checked {t["checked"]}.'
             if len(d)<=160 and len(d)>len(best): best=d
     return best
+# Billing: "annual" = the price shown is a yearly plan's monthly equivalent, paid upfront for the year.
+def billing_note(t):
+    if t.get("billing")!="annual": return "Billed monthly"
+    up_gbp=t["paid_gbp"]*12
+    return f'Monthly equivalent of a yearly plan: ${U(t["paid_usd"]*12)} (about £{up_gbp:.2f}) paid upfront'
 def row(t):
     f='<span class="unclear">Unclear</span>' if t["free"]=="unclear" else E(t["free"])
     n=f'<div class="note">{E(t["note"])}</div>' if t["note"] else ""
     # aff_url (optional) = affiliate link; marked sponsored. The About section carries the disclosure.
     link=f'<a href="{E(t["aff_url"])}" rel="sponsored nofollow noopener" target="_blank">' if t.get("aff_url") else f'<a href="{E(t["url"])}" rel="nofollow noopener" target="_blank">'
     aff_label='<div class="note">Affiliate link</div>' if t.get("aff_label") else ""
-    return (f'<tr><td>{link}{E(t["tool"])}</a>{aff_label}'
+    sk=" ".join(f'data-{k}="{E(t[k])}"' for k in ("tool","free","paid_gbp","paid_usd","checked"))
+    return (f'<tr {sk}><td>{link}{E(t["tool"])}</a>{aff_label}'
             f'<div class="note"><a href="/{slug(t["tool"])}/">{E(t["tool"])} free plan details</a></div></td>'
-            f'<td>{f}{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div></td>'
+            f'<td>{f}{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
             f'<td>${U(t["paid_usd"])}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
 rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
 fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>). Prices exclude VAT unless stated.'
-log="".join(f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>' for c in D["changelog"])
+LOG=sorted(D["changelog"],key=lambda c:c["date"],reverse=True)  # newest first; data.json keeps adding at the end
+def log_li(c): return f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>'
+import datetime
+_latest=datetime.date.fromisoformat(LOG[0]["date"]); WEEK=[c for c in LOG if (_latest-datetime.date.fromisoformat(c["date"])).days<7]
+WEEK_BOX=(f'<!--week--><section class="box"><h2>What changed this week</h2><p class="note">Changes logged in the 7 days to {E(LOG[0]["date"])}. '
+          f'<a href="#changelog">Full changelog</a></p><ul>'+"".join(log_li(c) for c in WEEK)+'</ul></section><!--/week-->')
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
 # Hand-written FAQ answers that replace the generated "Is X free?" answer (used on every page that shows it).
 # Replit: Starter closed to new builders, per docs.replit.com/billing/plans/starter-plan (checked 30 Nov 2026).
@@ -100,6 +111,11 @@ ld=[{"@context":"https://schema.org","@type":"WebSite","name":"FreeTierWatch","u
 ldhtml="".join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>' for x in ld)
 OG=('<meta property="og:image" content="https://freetierwatch.co.uk/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetierwatch.co.uk/og.png">')
+SORT_JS='''<script>
+let k="tool",asc=true;const tb=document.querySelector("#t tbody");
+document.querySelectorAll("#t th").forEach(h=>h.onclick=()=>{asc=k==h.dataset.k?!asc:true;k=h.dataset.k;
+[...tb.rows].sort((a,b)=>{const x=a.dataset[k],y=b.dataset[k],n=k.startsWith("paid");return (n?x-y:x.localeCompare(y))*(asc?1:-1)}).forEach(r=>tb.appendChild(r))});
+</script>'''
 # --- home
 h=open("index.html").read()
 def between(h,a,b,new):
@@ -117,7 +133,16 @@ CS_LINK='<!--cslink--><p class="note"><a href="/cheat-sheet/"><strong>Free PDF: 
 h=h.replace('<p class="note" id="fx">'+fxline+'</p>\n','<p class="note" id="fx">'+fxline+'</p>\n'+CS_LINK+'\n'+SIGNUP+'\n',1)
 h=re.sub(r'<section class="box">(<h2>Newsletter</h2><p>Get a weekly email when a free plan changes.</p>|<!--newshead-->.*?<!--/newshead-->)',
          lambda m:'<section class="box"><!--newshead-->'+NEWS_TOP+'<!--/newshead-->',h,count=1,flags=re.S)
-h=between(h,'<ul id="log">',"</ul>",log)
+h=between(h,'<ul id="log">',"</ul>","".join(log_li(c) for c in LOG))
+h=h.replace('<section><h2>Changelog</h2>','<section id="changelog"><h2>Changelog</h2><p class="note">Newest first.</p>',1)
+h=re.sub(r'<p class="note">Newest first.</p>(<p class="note">Newest first.</p>)+','<p class="note">Newest first.</p>',h)
+h=re.sub(r'<!--week-->.*?<!--/week-->\n?','',h,flags=re.S)
+h=h.replace(CS_LINK+'\n',CS_LINK+'\n'+WEEK_BOX+'\n',1)
+# "Help me pick" link under the intro
+h=re.sub(r'<!--pick-->.*?<!--/pick-->','',h,flags=re.S)
+h=h.replace('Every row checked and dated.</p>','Every row checked and dated.</p><!--pick--><p class="pick"><a href="/free-builder-guide/"><strong>Help me pick a free builder →</strong></a></p><!--/pick-->',1)
+# Sort the rows the build wrote (no re-render from data.json, so build-only labels stay)
+h=re.sub(r'<script>\nlet D,k=.*?</script>',lambda m:SORT_JS,h,count=1,flags=re.S)
 h=re.sub(r'<section id="faq">.*?</section>\n?','',h,flags=re.S)
 h=h.replace('<section><h2>About</h2>',faqhtml+'\n<section><h2>About</h2>',1)
 h=h.replace('<a href="${esc(t.url)}" rel="nofollow noopener" target="_blank">${esc(t.tool)}</a></td>',

@@ -61,7 +61,8 @@
    "source": "https://base44.com/pricing",
    "checked": "2026-11-30",
    "note": "Starter is $16/mo billed annually; monthly price not shown (page says annual = 20% off, implying $20).",
-   "aff_url": "https://base44.pxf.io/c/7982449/3980634/25619?trafcat=lp&prompt_text=null"
+   "aff_url": "https://base44.pxf.io/c/7982449/3980634/25619?trafcat=lp&prompt_text=null",
+   "billing": "annual"
   },
   {
    "tool": "Cursor",
@@ -94,7 +95,8 @@
    "paid_plan": "Basic, per month (yearly billing)",
    "source": "https://www.framer.com/pricing",
    "checked": "2026-11-30",
-   "note": "Price shown with yearly billing selected. Free plan is for non-commercial use."
+   "note": "Price shown with yearly billing selected. Free plan is for non-commercial use.",
+   "billing": "annual"
   },
   {
    "tool": "Softr",
@@ -106,7 +108,8 @@
    "paid_plan": "Basic, per month billed yearly ($25 billed monthly)",
    "source": "https://www.softr.io/pricing",
    "checked": "2026-11-30",
-   "note": "$19/mo is the yearly-billing price ($228/year); Basic is $25 billed monthly (from the pricing page's own price data)."
+   "note": "$19/mo is the yearly-billing price ($228/year); Basic is $25 billed monthly (from the pricing page's own price data).",
+   "billing": "annual"
   },
   {
    "tool": "Glide",
@@ -206,7 +209,8 @@
    "paid_plan": "Starter, per month billed yearly ($72 a year), 10K AI credits/month",
    "source": "https://www.taskade.com/pricing",
    "checked": "2026-11-30",
-   "note": "Builds apps, AI agents and automations from a prompt, or you clone a ready-made app kit. Free apps stay live, but Free starts with no AI credits, so building from a prompt needs earned credits or a paid plan. Starter removes the Taskade watermark."
+   "note": "Builds apps, AI agents and automations from a prompt, or you clone a ready-made app kit. Free apps stay live, but Free starts with no AI credits, so building from a prompt needs earned credits or a paid plan. Starter removes the Taskade watermark.",
+   "billing": "annual"
   },
   {
    "tool": "WeWeb",

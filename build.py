@@ -55,10 +55,10 @@ fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["
 log="".join(f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>' for c in D["changelog"])
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
 # Hand-written FAQ answers that replace the generated "Is X free?" answer (used on every page that shows it).
-# Replit: Starter closed to new builders, per docs.replit.com/billing/plans/starter-plan (checked 30 Nov 2026).
-FAQ_OVERRIDE={"Replit":"Not for new builders. As of 30 Nov 2026, Replit's docs say the Starter plan is no longer available to new builders; eligible new users can try Core free for 3 days instead. Existing Starter users keep a limited Free Mode allowance, limited monthly cloud credits, Lite build only and 1 published app (the link expires after 30 days). Checked 2026-11-30."}
+# Replit: Starter closed to new builders (docs.replit.com, Nov 2026) and to existing accounts per Replit Support on r/replit (4 Dec 2026); docs.replit.com still lags (checked 4 Dec 2026).
+FAQ_OVERRIDE={"Replit":"No, not any more. Replit Support said on 4 Dec 2026 that the Starter plan is no longer available for existing accounts, and the 3-day Core trial is the only way in for eligible new builders. Replit also said personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given); you can still view files read-only and export them (Settings > Workspace overview > Export Apps; the emailed link expires after 7 days). Replit's own docs have not caught up yet. Checked 2026-12-04."}
 # Short free-plan text for the home "best free plan" FAQ answer (falls back to the full free text)
-FREE_SHORT={"Replit":"Starter is closed to new builders (3-day Core trial instead)"}
+FREE_SHORT={"Replit":"No free plan now (Starter closed, 3-day Core trial instead)"}
 # "Checked" wording for a group of tools: one date if they match, else the usual date plus the odd ones out
 def chk_txt(ts,sep=" ("):
     from collections import Counter
@@ -271,7 +271,7 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None,note_html
     os.makedirs(cslug,exist_ok=True); open(f"{cslug}/index.html","w").write(cmp_page); return cchk
 cchk=make_cmp(CMP,CMP_SLUG,"Lovable vs Bolt vs Replit free plans compared",
     "Lovable, Bolt.new and Replit side by side: free plan, cheapest paid plan in £ and $, and official pricing sources.",
-    note_html='\n<p>Replit closed its free Starter plan to new builders in November 2026; new builders get a 3-day Core trial instead.</p>')
+    note_html='\n<p>Replit has closed its free Starter plan: to new builders in November 2026 and, per Replit Support on 4 Dec 2026, to existing accounts too. Eligible new builders get a 3-day Core trial instead.</p>')
 def code_cheapest(CT,cchk):
     t=min(CT,key=lambda t:t["paid_usd"])
     return f'Of these, {t["tool"]} has the cheapest paid plan: {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'

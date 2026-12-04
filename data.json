@@ -43,13 +43,13 @@
   {
    "tool": "Replit",
    "url": "https://replit.com",
-   "free": "Starter plan closed to new builders from Nov 2026 (new builders get a 3-day Core trial if eligible). Existing Starter users keep: limited Free Mode allowance, limited monthly cloud credits, Lite build only, 1 published app (link expires after 30 days), Replit badge",
+   "free": "No free plan now. Replit Support says the Starter plan is no longer available for existing accounts either (r/replit, 4 Dec 2026), and new builders get a 3-day Core trial if eligible. Replit's own docs still describe Starter for existing users, so check before relying on it.",
    "paid_usd": 20,
    "paid_gbp": 15.27,
    "paid_plan": "Core, monthly ($18 billed annually)",
    "source": "https://replit.com/pricing",
-   "checked": "2026-11-30",
-   "note": "Free plan details from Replit's docs (docs.replit.com/billing/plans/starter-plan); exact credit amounts aren't published. Full build, Plan Mode and connectors need Core. Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 27 Nov 2026)."
+   "checked": "2026-12-04",
+   "note": "Replit Support (r/replit 'Starter Plan Changes FAQ', 4 Dec 2026): 'The Starter plan is no longer available for existing accounts across all regions' and 'Personal projects on accounts without a paid subscription are scheduled for deletion under our retention policy.' No date given. Docs.replit.com/billing/plans/starter-plan still describes Starter for existing users (checked 4 Dec). Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 4 Dec 2026)."
   },
   {
    "tool": "Base44",
@@ -366,6 +366,12 @@
    "tool": "Google Antigravity",
    "change": "Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan on 30 Nov. On 1 Dec the free plan lists one model, Gemini 4 Hydrogen. Google AI Pro is still £18.99/mo in the UK.",
    "source": "https://antigravity.google/pricing"
+  },
+  {
+   "date": "2026-12-04",
+   "tool": "Replit",
+   "change": "Replit Support says the free Starter plan is no longer available for existing accounts either, and that personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given). Eligible new builders can try Core free for 3 days. Replit's docs still describe Starter for existing users. Core is unchanged at $20/month ($18 billed annually).",
+   "source": "https://www.reddit.com/r/replit/comments/1ycqw7h/starter_plan_changes_faq/"
   }
  ]
 }

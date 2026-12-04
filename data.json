@@ -16,7 +16,13 @@
    "paid_plan": "Pro, monthly",
    "source": "https://lovable.dev/pricing",
    "checked": "2026-11-30",
-   "note": "Free allowance from the lovable.dev/pricing FAQ. $25 Pro price (100 credits/month, billed monthly; $21/mo billed annually) from Lovable's docs (docs.lovable.dev/introduction/subscription-plans), as the pricing page didn't show prices when fetched."
+   "note": "Free allowance from the lovable.dev/pricing FAQ. $25 Pro price (100 credits/month, billed monthly; $21/mo billed annually) from Lovable's docs (docs.lovable.dev/introduction/subscription-plans), as the pricing page didn't show prices when fetched.",
+   "publish": {
+    "answer": "Yes",
+    "text": "Free on a lovable.app address. A custom domain needs a paid plan. Lovable says your plan doesn't cap visitors or bandwidth.",
+    "source": "https://docs.lovable.dev/features/hosting",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Bolt.new",
@@ -27,7 +33,13 @@
    "paid_plan": "Pro, billed monthly",
    "source": "https://bolt.new/pricing",
    "checked": "2026-11-30",
-   "note": ""
+   "note": "",
+   "publish": {
+    "answer": "Yes",
+    "text": "Free on a bolt.host address, with Bolt branding. Sites are public on Free, up to 333K web requests. A custom domain needs Pro.",
+    "source": "https://support.bolt.new/bolt-cloud/hosting/publish",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "v0",
@@ -38,7 +50,13 @@
    "paid_plan": "Plus, per user/month",
    "source": "https://v0.app/pricing",
    "checked": "2026-11-30",
-   "note": "Prices exclude VAT."
+   "note": "Prices exclude VAT.",
+   "publish": {
+    "answer": "Yes",
+    "text": "The free plan lists \"Deploy apps to Vercel\". v0 doesn't say what address or limits a free deployment gets.",
+    "source": "https://v0.app/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Replit",
@@ -49,7 +67,13 @@
    "paid_plan": "Core, monthly ($18 billed annually)",
    "source": "https://replit.com/pricing",
    "checked": "2026-12-04",
-   "note": "Replit Support (r/replit 'Starter Plan Changes FAQ', 4 Dec 2026): 'The Starter plan is no longer available for existing accounts across all regions' and 'Personal projects on accounts without a paid subscription are scheduled for deletion under our retention policy.' No date given. Docs.replit.com/billing/plans/starter-plan still describes Starter for existing users (checked 4 Dec). Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 4 Dec 2026)."
+   "note": "Replit Support (r/replit 'Starter Plan Changes FAQ', 4 Dec 2026): 'The Starter plan is no longer available for existing accounts across all regions' and 'Personal projects on accounts without a paid subscription are scheduled for deletion under our retention policy.' No date given. Docs.replit.com/billing/plans/starter-plan still describes Starter for existing users (checked 4 Dec). Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 4 Dec 2026).",
+   "publish": {
+    "answer": "No",
+    "text": "No free plan now: Starter is closed to new builders and, per Replit Support (4 Dec 2026), to existing accounts too.",
+    "source": "https://docs.replit.com/billing/plans/starter-plan",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Base44",
@@ -62,7 +86,13 @@
    "checked": "2026-11-30",
    "note": "Starter is $16/mo billed annually; monthly price not shown (page says annual = 20% off, implying $20).",
    "aff_url": "https://base44.pxf.io/c/7982449/3980634/25619?trafcat=lp&prompt_text=null",
-   "billing": "annual"
+   "billing": "annual",
+   "publish": {
+    "answer": "Not stated",
+    "text": "Base44 says you can \"ship complete apps\" on Free (up to 5 apps), but its pricing page doesn't say how they're published. Connecting a domain starts on Starter.",
+    "source": "https://base44.com/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Cursor",
@@ -73,7 +103,13 @@
    "paid_plan": "Plus (Grok models only)",
    "source": "https://cursor.com/pricing",
    "checked": "2026-11-30",
-   "note": "Plus includes Grok models only; Premium is $30/mo."
+   "note": "Plus includes Grok models only; Premium is $30/mo.",
+   "publish": {
+    "answer": "No hosting",
+    "text": "It's a coding tool, not a host: you publish the code yourself with a separate hosting service.",
+    "source": "https://cursor.com/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Windsurf",
@@ -84,7 +120,13 @@
    "paid_plan": "Pro, monthly",
    "source": "https://devin.ai/pricing",
    "checked": "2026-11-30",
-   "note": "Windsurf is now called Devin Desktop (renamed June 2026); windsurf.com now redirects to devin.ai/desktop and pricing is on devin.ai/pricing. Devin says existing plans and pricing stay the same."
+   "note": "Windsurf is now called Devin Desktop (renamed June 2026); windsurf.com now redirects to devin.ai/desktop and pricing is on devin.ai/pricing. Devin says existing plans and pricing stay the same.",
+   "publish": {
+    "answer": "No hosting",
+    "text": "It's a coding tool, not a host: you publish the code yourself with a separate hosting service.",
+    "source": "https://devin.ai/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Framer",
@@ -96,7 +138,13 @@
    "source": "https://www.framer.com/pricing",
    "checked": "2026-11-30",
    "note": "Price shown with yearly billing selected. Free plan is for non-commercial use.",
-   "billing": "annual"
+   "billing": "annual",
+   "publish": {
+    "answer": "Yes",
+    "text": "On a free Framer domain, with 5 GB bandwidth. Framer says Free is for non-commercial use. A custom domain needs a paid plan.",
+    "source": "https://www.framer.com/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Softr",
@@ -109,7 +157,13 @@
    "source": "https://www.softr.io/pricing",
    "checked": "2026-11-30",
    "note": "$19/mo is the yearly-billing price ($228/year); Basic is $25 billed monthly (from the pricing page's own price data).",
-   "billing": "annual"
+   "billing": "annual",
+   "publish": {
+    "answer": "Yes",
+    "text": "On Softr domains, with Softr branding (removed from Basic). Up to 5 app users. A custom domain needs a paid plan.",
+    "source": "https://www.softr.io/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Glide",
@@ -120,7 +174,13 @@
    "paid_plan": "Basic (GlideOS), monthly, 100 credits",
    "source": "https://www.glideapps.com/pricing",
    "checked": "2026-11-30",
-   "note": "GlideOS plans; Glide Classic has separate pricing."
+   "note": "GlideOS plans; Glide Classic has separate pricing.",
+   "publish": {
+    "answer": "No",
+    "text": "Glide's free plan has 0 published apps. Basic is the first plan with published apps (2).",
+    "source": "https://www.glideapps.com/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Google AI Studio",
@@ -131,7 +191,13 @@
    "paid_plan": "Google AI Pro, monthly (UK price £18.99)",
    "source": "https://one.google.com/intl/en_gb/about/google-ai-plans/",
    "checked": "2026-11-30",
-   "note": "No separate AI Studio plan: Google AI Pro gives higher daily AI Studio quotas (£18.99 is Google's UK price, not converted; $19.99 in the US). Android apps built in AI Studio can be published to a Google Play testing track (Play developer account needed), and since 13 Oct 2026 Google Play lets you run personal AI Studio apps on your own phone without a developer account (rolling out to select markets, starting with the US)."
+   "note": "No separate AI Studio plan: Google AI Pro gives higher daily AI Studio quotas (£18.99 is Google's UK price, not converted; $19.99 in the US). Android apps built in AI Studio can be published to a Google Play testing track (Play developer account needed), and since 13 Oct 2026 Google Play lets you run personal AI Studio apps on your own phone without a developer account (rolling out to select markets, starting with the US).",
+   "publish": {
+    "answer": "Yes",
+    "text": "Up to 2 apps on an ai.studio address, with no billing account, if your account is eligible for Google Cloud's Starter Tier. Workspace accounts and anyone who has had a paid Google Cloud billing account are not eligible.",
+    "source": "https://aistudio.google.com/docs/aistudio-deploying",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Emergent",
@@ -142,7 +208,13 @@
    "paid_plan": "Standard, monthly ($17 billed annually), 100 credits",
    "source": "https://emergent.sh/pricing",
    "checked": "2026-11-30",
-   "note": "Standard is $20/mo billed monthly or $17/mo billed yearly; extra credits can be bought."
+   "note": "Standard is $20/mo billed monthly or $17/mo billed yearly; extra credits can be bought.",
+   "publish": {
+    "answer": "No",
+    "text": "Emergent's help centre says publishing to a live URL needs a paid Publish (at least 50 credits). Free gives 10 credits a month.",
+    "source": "https://help.emergent.sh/",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Rocket",
@@ -153,7 +225,13 @@
    "paid_plan": "Pro, monthly, 100 credits/month",
    "source": "https://www.rocket.new/pricing",
    "checked": "2026-11-30",
-   "note": "Higher tier 'Rocket' is $50/month for 250 credits. The free allowance is a one-off pot, not a monthly refresh."
+   "note": "Higher tier 'Rocket' is $50/month for 250 credits. The free allowance is a one-off pot, not a monthly refresh.",
+   "publish": {
+    "answer": "Not stated",
+    "text": "Rocket's pricing page and docs don't say whether the free credits cover publishing.",
+    "source": "https://www.rocket.new/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "GitHub Copilot",
@@ -164,7 +242,13 @@
    "paid_plan": "Pro, per month",
    "source": "https://github.com/features/copilot/plans",
    "checked": "2026-11-30",
-   "note": "Pro gives unlimited completions plus a monthly pool of GitHub AI Credits for chat and agents (1 credit = $0.01). Pro+ is $39/month."
+   "note": "Pro gives unlimited completions plus a monthly pool of GitHub AI Credits for chat and agents (1 credit = $0.01). Pro+ is $39/month.",
+   "publish": {
+    "answer": "No hosting",
+    "text": "It's a coding tool, not a host: you publish the code yourself with a separate hosting service.",
+    "source": "https://github.com/features/copilot/plans",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Kiro",
@@ -175,7 +259,13 @@
    "paid_plan": "Pro, per user/month, 1,000 credits",
    "source": "https://kiro.dev/pricing/",
    "checked": "2026-11-30",
-   "note": "Kiro is an AI coding app (IDE) from AWS. First upgrade to Pro gives the rest of that month free plus 500 trial credits. Extra credits $0.04 each. Prices exclude VAT. Teams of 2 or more can pool credits: $20 per seat a month, 500 credits per seat."
+   "note": "Kiro is an AI coding app (IDE) from AWS. First upgrade to Pro gives the rest of that month free plus 500 trial credits. Extra credits $0.04 each. Prices exclude VAT. Teams of 2 or more can pool credits: $20 per seat a month, 500 credits per seat.",
+   "publish": {
+    "answer": "No hosting",
+    "text": "It's a coding tool, not a host: you publish the code yourself with a separate hosting service.",
+    "source": "https://kiro.dev/pricing/",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Google Antigravity",
@@ -187,7 +277,13 @@
    "source": "https://antigravity.google/pricing",
    "checked": "2026-12-01",
    "note": "Google's agent-first coding app (app, CLI and IDE extensions). No separate Antigravity subscription: Google AI Pro gives a bigger agent quota refreshed every 5 hours, newer Gemini 4 and Claude 5.5 models and optional AI credit overages (£18.99 is Google's UK price, not converted; $19.99 in the US). Google AI Ultra (from £79.99/month in the UK) gives the highest limits.",
-   "gbp_native": true
+   "gbp_native": true,
+   "publish": {
+    "answer": "No hosting",
+    "text": "It's a coding tool, not a host: you publish the code yourself with a separate hosting service.",
+    "source": "https://antigravity.google/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Bubble",
@@ -198,7 +294,13 @@
    "paid_plan": "Starter (web), monthly ($32 billed annually), 1,000 AI credits",
    "source": "https://bubble.io/pricing",
    "checked": "2026-11-30",
-   "note": "Free plan is for building and testing; you need Starter to launch a live app. AI credits refresh on the 1st of each month and don't roll over. Mobile and web+mobile plans cost more."
+   "note": "Free plan is for building and testing; you need Starter to launch a live app. AI credits refresh on the 1st of each month and don't roll over. Mobile and web+mobile plans cost more.",
+   "publish": {
+    "answer": "No",
+    "text": "Free is a development version only. A live app needs a paid plan (Starter).",
+    "source": "https://bubble.io/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Taskade Genesis",
@@ -210,7 +312,13 @@
    "source": "https://www.taskade.com/pricing",
    "checked": "2026-11-30",
    "note": "Builds apps, AI agents and automations from a prompt, or you clone a ready-made app kit. Free apps stay live, but Free starts with no AI credits, so building from a prompt needs earned credits or a paid plan. Starter removes the Taskade watermark.",
-   "billing": "annual"
+   "billing": "annual",
+   "publish": {
+    "answer": "Yes",
+    "text": "Up to 3 apps (Free counts every app you keep, not only published ones), with a \"Powered by Taskade\" badge. Custom domains are on paid plans.",
+    "source": "https://www.taskade.com/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "WeWeb",
@@ -221,7 +329,13 @@
    "paid_plan": "Essential, monthly ($20 billed annually), 10M AI tokens/month",
    "source": "https://www.weweb.io/pricing",
    "checked": "2026-11-30",
-   "note": "Visual drag-and-drop web app builder with a built-in AI assistant (WeWeb AI) that generates pages, logic and designs using your monthly AI tokens. Free apps go live on a WeWeb subdomain with 1,000 sessions in total. Essential adds code export, GitHub sync and self-hosting; your own domain needs a paid WeWeb Cloud hosting plan, billed per app on top."
+   "note": "Visual drag-and-drop web app builder with a built-in AI assistant (WeWeb AI) that generates pages, logic and designs using your monthly AI tokens. Free apps go live on a WeWeb subdomain with 1,000 sessions in total. Essential adds code export, GitHub sync and self-hosting; your own domain needs a paid WeWeb Cloud hosting plan, billed per app on top.",
+   "publish": {
+    "answer": "Yes",
+    "text": "On a WeWeb subdomain, with 1,000 sessions in total and 1 GB bandwidth a month. WeWeb says the app may go offline when you hit a Free limit. No custom domain.",
+    "source": "https://www.weweb.io/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "FlutterFlow",
@@ -232,7 +346,13 @@
    "paid_plan": "Basic, monthly ($29/mo billed yearly)",
    "source": "https://www.flutterflow.io/pricing",
    "checked": "2026-11-30",
-   "note": "Visual builder for mobile and web apps (built on Flutter) with one AI allowance shared between FlutterFlow and FlutterFlow Studio (the new name for its visual builder). FlutterFlow doesn't give the free AI allowance as a number. Basic adds unlimited projects, 1 free custom domain and one-click Apple and Google Play store deployment; pushing code to GitHub needs Pro ($80/month)."
+   "note": "Visual builder for mobile and web apps (built on Flutter) with one AI allowance shared between FlutterFlow and FlutterFlow Studio (the new name for its visual builder). FlutterFlow doesn't give the free AI allowance as a number. Basic adds unlimited projects, 1 free custom domain and one-click Apple and Google Play store deployment; pushing code to GitHub needs Pro ($80/month).",
+   "publish": {
+    "answer": "Yes",
+    "text": "Web only, on up to 2 free subdomains, with FlutterFlow branding. No custom domain or app store publishing on Free.",
+    "source": "https://www.flutterflow.io/pricing",
+    "checked": "2026-12-04"
+   }
   },
   {
    "tool": "Automo Build",
@@ -243,7 +363,13 @@
    "paid_plan": "Pro, per month, 200 credits/month",
    "source": "https://automo.build/pricing",
    "checked": "2026-11-30",
-   "note": "AI app builder with a built-in backend (database, sign-in and storage). Unusually, the free plan lets you publish on your own custom domain, with a Built with Automo badge. Pro removes the badge and adds branches, a built-in QA agent and a choice of backend (managed Supabase, Convex or your own)."
+   "note": "AI app builder with a built-in backend (database, sign-in and storage). Unusually, the free plan lets you publish on your own custom domain, with a Built with Automo badge. Pro removes the badge and adds branches, a built-in QA agent and a choice of backend (managed Supabase, Convex or your own).",
+   "publish": {
+    "answer": "Yes",
+    "text": "Publish to the web with a \"Built with Automo\" badge. Custom domains are included on Free.",
+    "source": "https://automo.build/pricing",
+    "checked": "2026-12-04"
+   }
   }
  ],
  "changelog": [

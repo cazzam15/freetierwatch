@@ -60,20 +60,13 @@ There is no single "best" free plan. Pick by what you need to do this week, then
 
 ## Which free plans let you publish?
 
-This is the question that catches people out. From the free-plan wording we track:
+Checked 4 Dec 2026 against each tool's official pricing page or help docs (the source is linked on each tool's FreeTierWatch page).
 
-- **Bubble free does not let you launch a live app.** The free plan is development version only. Starter (about £29.77/month, or $32 billed annually) is the cheapest paid plan that launches a live web app.
-- **Replit no longer has a free plan.** Starter closed to new builders in November 2026, and Replit Support said on 4 Dec 2026 that it is closed to existing accounts too. Replit also said personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given), so export anything you want to keep. Replit checked 2026-12-04.
-- **Framer free** includes a free Framer domain and 5 GB bandwidth, and is for non-commercial use.
-- **Softr free** allows unlimited apps (with the free limits above).
-- **Base44 free** allows up to 5 apps.
-- **Glide free** allows 10 projects.
-- **WeWeb free** lets you put an app live on a WeWeb subdomain, with 1,000 sessions in total. Your own domain needs a paid plan.
-- **Taskade Genesis free** lets you deploy 3 AI apps, which stay live, but you need earned AI credits or a paid plan to build from a prompt.
-- **v0 free** includes deploy to Vercel.
-- For **Lovable, Bolt.new, Emergent, Rocket** and the coding tools, the free row we track is about credits, tokens or quotas, not a separate "you may / may not publish" line. Always read the official pricing page (linked from each row on FreeTierWatch) before you rely on a free live URL or a custom domain.
+{{PUBLISH_TABLE}}
 
-**Practical tip:** before you invest a week of building, ask: "Can I put this in front of a real user on the free plan, and for how long?" If the answer is no (Bubble, and now Replit), plan the paid step, or pick a tool whose free row matches how you want to launch.
+**Replit:** Replit also said personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given), so export anything you want to keep.
+
+**Practical tip:** before you invest a week of building, ask: "Can I put this in front of a real user on the free plan, and for how long?" If the answer is no (Bubble, Glide, Emergent, and now Replit), plan the paid step, or pick a tool whose free row matches how you want to launch.
 
 ---
 

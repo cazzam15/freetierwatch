@@ -18,7 +18,9 @@ BEEHIIV='<script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" da
 # NEWS_BOX = the Newsletter section near the footer (adds the Slack link). DL = the download link under the form.
 GUIDE_SLUG="free-builder-guide"
 CS_PDF="/downloads/free-plan-cheat-sheet.pdf"  # the cheat sheet; /cheatsheet.pdf holds the same bytes for old links
-NEWS_TOP='<h2>Get the free plan cheat sheet + weekly free-plan changes</h2><p>A 2-page PDF of what 18 AI app builders give you free, plus one short email every Monday when a free plan or price changes. Free, unsubscribe any time.</p>'
+# downloads/cheat-sheet.json is written by `python3 build.py --pdf` and describes the PDF that's live.
+CS_META=json.load(open("downloads/cheat-sheet.json")) if os.path.exists("downloads/cheat-sheet.json") else {"edition":"2026-11-16","tools":18,"pages":2,"checked_from":"2026-11-16","checked_to":"2026-11-16","since":"2026-11-16"}
+NEWS_TOP=f'<h2>Get the free plan cheat sheet + weekly free-plan changes</h2><p>A {CS_META["pages"]}-page PDF of what {CS_META["tools"]} AI app builders give you free, plus one short email every Monday when a free plan or price changes. Free, unsubscribe any time.</p>'
 DL=f'<!--dl--><p class="note"><a href="{CS_PDF}">Already subscribed? Download the cheat sheet (PDF)</a></p><!--/dl-->'
 SIGNUP=f'<!--signup--><section class="box signup">{NEWS_TOP}\n{BEEHIIV}\n{DL}</section><!--/signup-->'
 def news_box(head=None): return f'<section class="box">{head or NEWS_TOP}\n{BEEHIIV}\n{DL}\n{SLACK_P}</section>'
@@ -45,6 +47,15 @@ def billing_note(t):
     if t.get("billing")!="annual": return "Billed monthly"
     up_gbp=t["paid_gbp"]*12
     return f'Monthly equivalent of a yearly plan: ${U(t["paid_usd"]*12)} (about £{up_gbp:.2f}) paid upfront'
+# "Can I publish for free?": short answer + text + source, checked separately from the free plan line
+def pub_txt(t):
+    P=t.get("publish")
+    return f'{P["answer"]}. {P["text"]} Checked {P["checked"]}.' if P else ""
+def pub_html(t,label=True):
+    P=t.get("publish")
+    if not P: return ""
+    lab="Publish free? " if label else ""
+    return f'{lab}<strong>{E(P["answer"])}</strong>: {E(P["text"])} <a href="{E(P["source"])}" target="_blank" rel="noopener">source</a>'
 def row(t):
     f='<span class="unclear">Unclear</span>' if t["free"]=="unclear" else E(t["free"])
     n=f'<div class="note">{E(t["note"])}</div>' if t["note"] else ""
@@ -54,7 +65,7 @@ def row(t):
     sk=" ".join(f'data-{k}="{E(t[k])}"' for k in ("tool","free","paid_gbp","paid_usd","checked"))
     return (f'<tr {sk}><td>{link}{E(t["tool"])}</a>{aff_label}'
             f'<div class="note"><a href="/{slug(t["tool"])}/">{E(t["tool"])} free plan details</a></div></td>'
-            f'<td>{f}{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
+            f'<td>{f}<div class="note">{pub_html(t)}</div>{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
             f'<td>${U(t["paid_usd"])}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
 rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
 fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>). Prices exclude VAT unless stated.'
@@ -206,7 +217,7 @@ for t in T:
     desc=X.get("desc") or tool_desc(t)
     pl={"@context":"https://schema.org","@type":"WebPage","name":title,"url":f"{SITE}/{s}/","dateModified":t["checked"],"description":desc,
         "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
-    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+X.get("qa",[])
+    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+([(f'Can I publish a {t["tool"]} app for free?',pub_txt(t))] if t.get("publish") else [])+X.get("qa",[])
     crumbs={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"FreeTierWatch","item":SITE+"/"},
         {"@type":"ListItem","position":2,"name":t["tool"],"item":f"{SITE}/{s}/"}]}
@@ -225,6 +236,7 @@ for t in T:
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
 <main><div class="box">
 <h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
+{f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
 <h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> (${U(t["paid_usd"])} US) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}
 <p class="note">Last checked: {E(t["checked"])}. Converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices change often, so check before you pay.</p>
@@ -239,18 +251,23 @@ for t in T:
 </body></html>
 '''
     os.makedirs(s,exist_ok=True); open(f"{s}/index.html","w").write(page)
-cs_title="The Free Plan Cheat Sheet: AI app builders (Nov 2026)"
-CS_CHECKED="16 Nov 2026"  # date the PDF's figures were checked; update with the PDF
-CS_IMG_W,CS_IMG_H=662,936  # size of cheat-sheet/page-1.png (pdftoppm -r 80 -png -f 1 -l 1 -singlefile)
-cs_desc=f"Free 2-page PDF: what 18 AI app builders and coding tools give you free, the cheapest paid plan in £, best picks and the gotchas. Checked {CS_CHECKED}."
+def dlong(d):
+    import datetime; x=datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
+def drange(a,b): return dlong(a) if a==b else f"{dlong(a)} to {dlong(b)}"
+cs_title=f"The Free Plan Cheat Sheet: AI app builders ({month(CS_META['edition'])})"
+CS_CHECKED=drange(CS_META["checked_from"],CS_META["checked_to"])
+def png_size(f):
+    import struct; b=open(f,"rb").read(24); return struct.unpack(">II",b[16:24])
+CS_IMG_W,CS_IMG_H=png_size("cheat-sheet/page-1.png")
+cs_desc=f"Free {CS_META['pages']}-page PDF: what {CS_META['tools']} AI app builders and coding tools give you free, which let you publish for free, and the cheapest paid plan in £. Checked {CS_CHECKED}."
 cs=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(cs_title)}</title><meta name="description" content="{E(cs_desc)}"><link rel="canonical" href="{SITE}/cheat-sheet/">
 <meta property="og:title" content="{E(cs_title)}"><meta property="og:description" content="{E(cs_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/cheat-sheet/">{OG}
 {css}</head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(cs_title)}</h1></header>
 <main><div class="box">
-<p>A free 2-page PDF covering 18 AI app builders and coding tools: each tool's free plan in one line, the cheapest paid plan in £, and the best pick for what you want to build.</p>
-<p>It also lists the gotchas: credit caps, branding on free apps, apps you can't put live on a free plan, and Firebase Studio closing on 22 March 2027.</p>
+<p>A free {CS_META["pages"]}-page PDF covering {CS_META["tools"]} AI app builders and coding tools: each tool's free plan in one line, whether you can publish for free, and the cheapest paid plan in £.</p>
+<p>It also lists what changed since the last edition, the gotchas (branding, yearly billing, credits that don't compare) and Firebase Studio closing on 22 March 2027.</p>
 <p class="note">Checked {CS_CHECKED} against each tool's official pricing page. Every figure is also in our <a href="/">live table</a>, with sources linked there.</p>
 </div>
 <section class="box"><h2>Get the cheat sheet + weekly free-plan changes</h2>
@@ -377,8 +394,12 @@ def md_html(md):
                 while i<len(lines) and lines[i].strip() and not re.match(r"(## |- |\d+\. |\||---$)",lines[i]): para.append(lines[i]); i+=1
                 out.append(f"<p>{md_inline(' '.join(para))}</p>")
     return "\n".join(out)
-g_md=open("free-builder-guide.md").read(); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-11-30"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+g_md=open("free-builder-guide.md").read()
+# "Which free plans let you publish?" table, generated from data.json so it matches the tool pages
+_PO={"Yes":0,"No":1,"Not stated":2,"No hosting":3}
+g_md=g_md.replace("{{PUBLISH_TABLE}}","| Tool | Publish free? | Details |\n|---|---|---|\n"+"\n".join(
+    f'| **{t["tool"]}** | {t["publish"]["answer"]} | {t["publish"]["text"].replace("|","/")} |' for t in sorted((t for t in T if t.get("publish")),key=lambda t:(_PO.get(t["publish"]["answer"],9),t["tool"].lower())))); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
+G_CHECKED="2026-12-04"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
 g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked 30 Nov 2026."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,
@@ -434,3 +455,79 @@ os.makedirs("privacy",exist_ok=True); open("privacy/index.html","w").write(pv)
 urls=[("/",checked),("/cheat-sheet/",checked),("/privacy/","2026-11-02"),(f"/{CMP_SLUG}/",cchk),(f"/{CODE_SLUG}/",code_chk),(f"/{FB_SLUG}/",fbchk),(f"/{GUIDE_SLUG}/",G_CHECKED)]+[(f"/{slug(t['tool'])}/",t["checked"]) for t in T]
 open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u,d in urls)+"</urlset>\n")
 print("\n".join(SITE+u for u,_ in urls))
+
+# --- cheat sheet PDF, generated from data.json. Only runs with `python3 build.py --pdf` (needs chromium + pdftoppm).
+# Writes downloads/free-plan-cheat-sheet.pdf (and the same bytes to /cheatsheet.pdf for old links),
+# cheat-sheet/page-1.png and downloads/cheat-sheet.json, then rebuilds so the pages describe the new edition.
+import sys
+if "--pdf" in sys.argv:
+    import datetime, subprocess, tempfile, shutil
+    today=datetime.date.today().isoformat()
+    since=CS_META["since"] if CS_META["edition"]==today else CS_META["edition"]
+    NOCODE=["Softr","Glide","Bubble","Framer","WeWeb","FlutterFlow"]
+    groups=[("AI app builders: describe it, AI builds it",[t for t in T if t["tool"] not in CODE+NOCODE]),
+            ("No-code platforms: database, workflows, sites",[t for t in T if t["tool"] in NOCODE]),
+            ("AI coding apps and assistants",[t for t in T if t["tool"] in CODE])]
+    lo,hi=min(t["checked"] for t in T),max(t["checked"] for t in T)
+    PUBCLS={"Yes":"yes","No":"no"}
+    def pub_cell(t):
+        P=t.get("publish"); return f'<span class="pub {PUBCLS.get(P["answer"],"na")}">{E(P["answer"])}</span>' if P else ""
+    def paid_cell(t):
+        return f'<b>£{t["paid_gbp"]:.2f}</b> <span class="usd">${U(t["paid_usd"])}</span><div class="sub">{E(t["paid_plan"])}</div>'
+    rows_html="".join(f'<tr class="grp"><td colspan="4">{E(g)}</td></tr>'+"".join(
+        f'<tr><td class="tool">{E(t["tool"])}</td><td>{E(FREE_SHORT.get(t["tool"],free_txt(t)))}</td><td>{pub_cell(t)}</td><td>{paid_cell(t)}</td></tr>'
+        for t in sorted(ts,key=lambda t:t["tool"].lower())) for g,ts in groups)
+    pubs=[t for t in T if t.get("publish") and t["publish"]["answer"]!="No hosting"]
+    order={"Yes":0,"No":1,"Not stated":2}
+    pub_rows="".join(f'<tr><td class="tool">{E(t["tool"])}</td><td>{pub_cell(t)}</td><td>{E(t["publish"]["text"])}</td></tr>'
+        for t in sorted(pubs,key=lambda t:(order.get(t["publish"]["answer"],9),t["tool"].lower())))
+    nohost=", ".join(t["tool"] for t in T if t.get("publish",{}).get("answer")=="No hosting")
+    def first_sentence(x): m=re.match(r"(.+?[.!?])(\s|$)",x); return m.group(1) if m else x
+    changes=[c for c in LOG if c["date"]>since]
+    ch_html="".join(f'<li><b>{dlong(c["date"])}, {E(c["tool"])}:</b> {E(first_sentence(c["change"]))}</li>' for c in changes) or "<li>No changes logged.</li>"
+    yearly=[t["tool"] for t in T if t.get("billing")=="annual"]
+    sheet=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>The Free Plan Cheat Sheet</title><style>
+@page{{size:A4;margin:10mm 11mm 10mm}}
+body{{font-family:Inter,"Inter Variable",sans-serif;color:#1f2933;font-size:7.7pt;line-height:1.3;margin:0}}
+.kick{{color:#1f6f54;font-weight:700;letter-spacing:.12em;font-size:7.5pt}}h1{{font-size:16pt;margin:1px 0 2px}}h2{{font-size:11pt;margin:8px 0 3px}}
+.lead{{color:#52606d;font-size:8.6pt;margin:0 0 4px}}.chips span{{display:inline-block;background:#e6f2ec;color:#1f6f54;border-radius:9px;padding:2px 9px;margin:0 5px 0 0;font-weight:600;font-size:7.8pt}}
+table{{width:100%;border-collapse:collapse;margin-top:5px}}th{{text-align:left;font-size:6.6pt;letter-spacing:.08em;color:#52606d;border-bottom:2px solid #1f6f54;padding:3px 4px}}
+td{{padding:2.4px 4px;border-bottom:1px solid #e4e7eb;vertical-align:top}}tr{{break-inside:avoid}}.grp td{{background:#f0f4f8;font-weight:700;font-size:8pt}}
+.tool{{font-weight:700;white-space:nowrap}}.usd{{color:#7b8794}}.sub{{color:#7b8794;font-size:6.8pt}}
+.pub{{font-weight:700;border-radius:7px;padding:1px 6px;font-size:7.6pt;white-space:nowrap}}.yes{{background:#e3f6ea;color:#1b7a43}}.no{{background:#fde8e8;color:#b42318}}.na{{background:#eef0f2;color:#52606d}}
+.note{{color:#7b8794;font-size:7.4pt;margin-top:6px}}ul{{margin:4px 0;padding-left:16px}}li{{margin:2px 0}}
+.warn{{border:1px solid #e8a87c;background:#fff6ef;border-radius:7px;padding:5px 9px;margin:7px 0}}.warn b{{color:#b54708}}
+.grid{{display:grid;grid-template-columns:1fr 1fr;gap:7px}}.card{{border:1px solid #e4e7eb;border-radius:7px;padding:6px 9px;break-inside:avoid}}.card b{{display:block;margin-bottom:2px}}
+.cta{{background:#1f6f54;color:#fff;border-radius:8px;padding:6px 11px;margin-top:7px;break-inside:avoid}}.cta h3{{margin:0 0 2px;font-size:10pt}}
+.p2{{break-before:page}}.p2 td,.p2 li,.card{{font-size:7.2pt}}.warn{{font-size:7.4pt}}
+</style></head><body>
+<div class="kick">FREETIERWATCH · FREETIERWATCH.CO.UK</div>
+<h1>The Free Plan Cheat Sheet: AI app builders, {month(today)}</h1>
+<p class="lead">What {len(T)} AI app builders and coding tools give you for free, whether you can publish for free, and the cheapest paid plan in £ if you outgrow it.</p>
+<div class="chips"><span>Checked {drange(lo,hi)}</span><span>From each tool's official pricing page</span><span>£ at 1 USD = {FX["usd_gbp"]} GBP</span></div>
+<table><thead><tr><th>TOOL</th><th>FREE PLAN</th><th>PUBLISH FREE?</th><th>CHEAPEST PAID / MONTH</th></tr></thead><tbody>{rows_html}</tbody></table>
+
+<div class="p2"><h2>Can you publish for free?</h2>
+<p class="lead" style="font-size:8.6pt">Checked {drange(min(t["publish"]["checked"] for t in pubs),max(t["publish"]["checked"] for t in pubs))}. {E(nohost)} are coding tools: they don't host apps, so you publish the code with a separate hosting service.</p>
+<table><tbody>{pub_rows}</tbody></table>
+<h2>What changed since the last edition ({dlong(since)})</h2><ul>{ch_html}</ul>
+<div class="warn"><b>Closing: Firebase Studio shuts on 22 March 2027.</b> New sign-ups and new workspaces stopped on 22 June 2026. Apps already deployed to Firebase keep running. Free alternatives side by side: freetierwatch.co.uk/{FB_SLUG}</div>
+<h2>Gotchas that catch people out</h2><div class="grid">
+<div class="card"><b>"Cheapest" often means yearly</b>{E(", ".join(yearly))}: the lowest price shown needs a year paid upfront.</div>
+<div class="card"><b>Credits aren't comparable</b>Tokens, messages, credits and workload units are different units. Compare what you can build in a week, not the headline number.</div>
+<div class="card"><b>Branding on free apps</b>Several free plans add the tool's badge or branding to published apps. The publishing table says which.</div>
+<div class="card"><b>Commercial use</b>Some free plans are for non-commercial use only. Check the terms before you put a client or business site on a free plan.</div>
+</div>
+<div class="cta"><h3>Free plans change all the time. Get updates weekly.</h3>One short email every Monday when a free plan or price changes. Live table, dated and in £: <b>freetierwatch.co.uk</b></div>
+<p class="note">£ prices converted from US$ at the mid-market rate on {dlong(FX["date"])}, except where a tool publishes its own UK price. Prices exclude VAT unless stated. "Billed yearly" means the monthly price only applies if you pay for the year upfront. Free plans change often: check the official pricing page before you pay.</p>
+<p class="note">FreeTierWatch is independent and not affiliated with any tool listed. Some links on the site may be affiliate links; that never changes what goes in the table. Generated {dlong(today)} from FreeTierWatch's tracker data; each tool's sources are linked on freetierwatch.co.uk.</p></div>
+</body></html>'''
+    tmp=tempfile.mkdtemp(); src=os.path.join(tmp,"sheet.html"); out=os.path.join(tmp,"sheet.pdf")
+    open(src,"w").write(sheet)
+    subprocess.run([os.environ.get("CHROME","chromium"),"--headless","--no-pdf-header-footer","--disable-gpu",f"--print-to-pdf={out}",f"file://{src}"],check=True,capture_output=True)
+    pages=int(re.search(r"Pages:\s+(\d+)",subprocess.run(["pdfinfo",out],capture_output=True,text=True,check=True).stdout).group(1))
+    shutil.copy(out,"downloads/free-plan-cheat-sheet.pdf"); shutil.copy(out,"cheatsheet.pdf")
+    subprocess.run(["pdftoppm","-r","80","-png","-f","1","-l","1","-singlefile",out,"cheat-sheet/page-1"],check=True)
+    json.dump({"edition":today,"since":since,"tools":len(T),"pages":pages,"checked_from":lo,"checked_to":hi},open("downloads/cheat-sheet.json","w"),indent=1)
+    shutil.rmtree(tmp); print(f"cheat sheet: {pages} pages, {len(T)} tools, changes since {since}")
+    subprocess.run([sys.executable,"build.py"],check=True,stdout=subprocess.DEVNULL)

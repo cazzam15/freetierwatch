@@ -103,7 +103,7 @@ FB_SLUG="firebase-studio-alternatives"
 FB_LINK=f'<p><a href="/{FB_SLUG}/">Firebase Studio is closing: free alternatives compared</a></p>'
 CODE_LINK=f'<p><a href="/{CODE_SLUG}/">Compare free AI coding tools: Cursor, Windsurf, GitHub Copilot, Kiro and Antigravity</a></p>'
 faqhtml=('<section id="faq"><h2>FAQ</h2>'+"".join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q,a in faq)
-         +f'<p><a href="/{CMP_SLUG}/">Compare Lovable, Bolt and Replit side by side</a></p>'+CODE_LINK+FB_LINK+f'<p><a href="/{GUIDE_SLUG}/">Free guide: which free AI app builder should I pick?</a></p></section>')
+         +f'<p><a href="/{CMP_SLUG}/">Compare Lovable, Bolt and Replit side by side</a></p>'+CODE_LINK+FB_LINK+'<p><a href="/google-antigravity/">Is Google Antigravity free? Pricing in £</a> · <a href="/emergent/">Is Emergent free? Free credits and price in £</a></p>'+f'<p><a href="/{GUIDE_SLUG}/">Free guide: which free AI app builder should I pick?</a></p></section>')
 def jsonld(x): return '<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>'
 def faqld(qa): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qa]}
 def gbpa(t):
@@ -167,26 +167,30 @@ css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page, checked 30 Nov 2026.
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
 TOOL_EXTRA={"Google Antigravity":{
- "title":"Google Antigravity pricing in £ (Nov 2026): is it free?",
- "desc":"Is Google Antigravity free? What the free Individual plan includes, and what Google AI Pro (£18.99) and Ultra (from £79.99) add. Checked 1 Dec 2026.",
+ "title":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
+ "desc":"Google Antigravity is free on the Individual plan. More quota costs £18.99 a month (Google AI Pro) or from £79.99 (Ultra). UK prices checked 7 Dec 2026.",
+ "lead":"Yes, Google Antigravity is free. The Individual plan costs £0 and includes the app, CLI, IDE extensions and Python SDK, with a weekly agent quota and one model, Gemini 4 Hydrogen. For more quota and models you pay for a Google AI plan: Pro is £18.99 a month in the UK and Ultra starts at £79.99.",
  "html":(f'<section class="box"><h2>Antigravity plans</h2>'
   '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style><div class="wrap"><table class="nosort"><thead><tr><th>Plan</th><th>UK price</th><th>What you get in Antigravity</th></tr></thead><tbody>'
-  '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI and IDE extensions; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini 4 Hydrogen only (the other four models were removed on 30 Nov 2026)</td></tr>'
+  '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI, IDE extensions and Python SDK; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini 4 Hydrogen only (the other four models were removed on 30 Nov 2026)</td></tr>'
   '<tr><td>Google AI Pro</td><td>£18.99/month</td><td>Generous agent quota refreshed every 5 hours and higher weekly limits; /boost deep reasoning, multi-agent teamwork, Remote Control; Gemini 4 models and Claude Sonnet/Opus 5.5; optional AI credit overages</td></tr>'
-  '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; Gemini 4 Carbon; full access to third-party partner models and AI credit overages</td></tr>'
+  '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; flagship Gemini 4 Neon and Gemini 4 Carbon; full access to third-party partner models and AI credit overages</td></tr>'
   '</tbody></table></div>'
-  f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked 1 Dec 2026.</p>'
+  f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked 7 Dec 2026.</p>'
   '<p>There is no separate Antigravity subscription. The free Individual plan is the starting point, and higher limits come with a Google AI plan: Google AI Pro at £18.99/month or Google AI Ultra from £79.99/month in the UK. Google\'s pricing page says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can\'t use them; work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.</p>'
   f'<p><a href="/{CODE_SLUG}/">Compare free AI coding tools</a> · <a href="/{FB_SLUG}/">Firebase Studio is closing: free alternatives</a></p></section>'),
- "qa":[("What changed on the free plan on 30 November 2026?","Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan. Checked on 1 December 2026, the free plan lists one model, Gemini 4 Hydrogen. Higher limits come with Google AI Pro (£18.99 a month in the UK)."),
+ "qa":[("How much does Google Antigravity cost?","£0 on the free Individual plan. For higher limits and more models you need a Google AI plan: Google AI Pro at £18.99 a month, or Google AI Ultra at £79.99 (5x) or £189.99 (20x) a month. These are Google's own UK prices, checked 7 Dec 2026. In the US, Pro is $19.99 a month."),
+       ("What changed on the free plan on 30 November 2026?","Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan. Checked again on 7 December 2026, the free plan still lists one model, Gemini 4 Hydrogen. Higher limits come with Google AI Pro (£18.99 a month in the UK)."),
        ("Is there a separate Antigravity subscription?","No. Higher Antigravity limits come with a Google AI plan: Google AI Pro (£18.99/month in the UK) or Google AI Ultra (from £79.99/month in the UK)."),
        ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]},
  # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
  # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing, checked 30 Nov 2026.
  "Emergent":{
- "title":"Is Emergent Free? Free Plan & Price in £ (Nov 2026)",
- "desc":"Yes: Emergent's free plan gives 10 credits a month for web and mobile apps. Cheapest paid plan is Standard at $20 (about £15.27) a month. Checked 30 Nov 2026.",
- "qa":[("Is Emergent cheaper if I pay yearly?","Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked 30 Nov 2026.")]},
+ "title":"Is Emergent Free? Yes, 10 Credits a Month. Paid From £15.27",
+ "desc":"Yes. Emergent's free plan gives 10 credits a month for web and mobile apps. Standard costs $20 (about £15.27) a month, or $17 billed yearly. Checked 7 Dec 2026.",
+ "lead":"Yes, Emergent is free to start: you get 10 credits a month. The cheapest paid plan, Standard, costs $20 a month (about £15.27), or $17 a month billed yearly (about £12.98), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
+ "qa":[("How much does Emergent cost?","Free gives 10 credits a month. Standard costs $20 a month (about £15.27), or $17 a month billed yearly (about £12.98), with 100 credits. Pro costs $200 a month (about £152.68), or $167 a month billed yearly (about £127.49). Checked 7 Dec 2026."),
+       ("Is Emergent cheaper if I pay yearly?","Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked 7 Dec 2026.")]},
  "Windsurf":{
  "title":"Windsurf (now Devin Desktop) free plan & price in £ (Nov 2026)",
  "desc":"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about £15.27)/month. Checked 30 Nov 2026."},
@@ -212,12 +216,16 @@ TOOL_EXTRA={"Google Antigravity":{
        ("Does Softr's free plan include a custom domain?","No. Free apps use Softr domains with a Softr badge. Basic includes 1 custom domain and removes the Softr branding."),
        ("How many AI credits does Softr's free plan include?","5 a month (Basic 10, Pro 50, Business 100). Extra AI credit packs start at $10/month for 100 credits.")]}}
 # --- tool pages
+# Short answer at the top of a tool page: first sentence in bold, the rest plain
+def lead_html(x):
+    a,_,b=x.partition(". ")
+    return f'<p><strong>{E(a)}.</strong> {E(b)}</p>' if b else f'<p><strong>{E(x)}</strong></p>'
 for t in T:
     s=slug(t["tool"]); X=TOOL_EXTRA.get(t["tool"],{}); title=X.get("title") or f'{t["tool"]} free plan & price in £ ({month(t["checked"])})'
     desc=X.get("desc") or tool_desc(t)
     pl={"@context":"https://schema.org","@type":"WebPage","name":title,"url":f"{SITE}/{s}/","dateModified":t["checked"],"description":desc,
         "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
-    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+([(f'Can I publish a {t["tool"]} app for free?',pub_txt(t))] if t.get("publish") else [])+X.get("qa",[])
+    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+([(f'Can I publish {"an" if t["tool"][0] in "AEIOU" else "a"} {t["tool"]} app for free?',pub_txt(t))] if t.get("publish") else [])+X.get("qa",[])
     crumbs={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"FreeTierWatch","item":SITE+"/"},
         {"@type":"ListItem","position":2,"name":t["tool"],"item":f"{SITE}/{s}/"}]}
@@ -235,7 +243,7 @@ for t in T:
 {css}</head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
 <main><div class="box">
-<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
+{lead_html(X["lead"])+chr(10) if X.get("lead") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
 {f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
 <h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> (${U(t["paid_usd"])} US) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}

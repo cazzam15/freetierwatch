@@ -207,7 +207,7 @@
    "paid_gbp": 15.27,
    "paid_plan": "Standard, monthly ($17 billed annually), 100 credits",
    "source": "https://emergent.sh/pricing",
-   "checked": "2026-11-30",
+   "checked": "2026-12-07",
    "note": "Standard is $20/mo billed monthly or $17/mo billed yearly; extra credits can be bought.",
    "publish": {
     "answer": "No",
@@ -270,12 +270,12 @@
   {
    "tool": "Google Antigravity",
    "url": "https://antigravity.google",
-   "free": "Individual plan $0: app, CLI and IDE extensions, baseline agent quota refreshed weekly; Gemini 4 Hydrogen only (Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b removed on 30 Nov 2026)",
+   "free": "Individual plan $0: app, CLI, IDE extensions and Python SDK, baseline agent quota refreshed weekly; Gemini 4 Hydrogen only (Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b removed on 30 Nov 2026)",
    "paid_usd": 19.99,
    "paid_gbp": 18.99,
    "paid_plan": "Google AI Pro, monthly (UK price £18.99)",
    "source": "https://antigravity.google/pricing",
-   "checked": "2026-12-01",
+   "checked": "2026-12-07",
    "note": "Google's agent-first coding app (app, CLI and IDE extensions). No separate Antigravity subscription: Google AI Pro gives a bigger agent quota refreshed every 5 hours, newer Gemini 4 and Claude 5.5 models and optional AI credit overages (£18.99 is Google's UK price, not converted; $19.99 in the US). Google AI Ultra (from £79.99/month in the UK) gives the highest limits.",
    "gbp_native": true,
    "publish": {

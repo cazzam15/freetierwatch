@@ -25,6 +25,11 @@ DL=f'<!--dl--><p class="note"><a href="{CS_PDF}">Already subscribed? Download th
 SIGNUP=f'<!--signup--><section class="box signup">{NEWS_TOP}\n{BEEHIIV}\n{DL}</section><!--/signup-->'
 def news_box(head=None): return f'<section class="box">{head or NEWS_TOP}\n{BEEHIIV}\n{DL}\n{SLACK_P}</section>'
 NEWS_BOX=news_box()
+# Pages that already show SIGNUP near the top get only the Slack link at the bottom (hub #293: one sign-up form per page).
+SLACK_BOX=f'<!--slackbox--><section class="box">{SLACK_P}</section><!--/slackbox-->'
+# Sideways-scroll hint above wide tables; CSS in index.html shows it on narrow screens only (hub #293).
+HINT='<p class="note scrollhint">Swipe the table sideways to see prices and dates →</p>'
+WRAP=HINT+'<div class="wrap">'
 # US$ price text: whole dollars as "25", others with 2 decimals ("17.50", "19.99")
 def U(x): return str(int(x)) if float(x).is_integer() else f"{x:.2f}"
 def free_txt(t): return "Unclear (not shown on the pricing page when checked)" if t["free"]=="unclear" else t["free"]
@@ -45,7 +50,7 @@ def tool_desc(t):
 # Billing: "annual" = the price shown is a yearly plan's monthly equivalent, paid upfront for the year.
 def billing_note(t):
     if t.get("billing")!="annual": return "Billed monthly"
-    up_gbp=t["paid_gbp"]*12
+    up_gbp=t["paid_gbp"]*12 if t.get("gbp_native") or t["tool"]=="Google AI Studio" else t["paid_usd"]*12*FX["usd_gbp"]
     return f'Monthly equivalent of a yearly plan: ${U(t["paid_usd"]*12)} (about £{up_gbp:.2f}) paid upfront'
 # "Can I publish for free?": short answer + text + source, checked separately from the free plan line
 def pub_txt(t):
@@ -61,14 +66,14 @@ def row(t):
     n=f'<div class="note">{E(t["note"])}</div>' if t["note"] else ""
     # aff_url (optional) = affiliate link; marked sponsored. The About section carries the disclosure.
     link=f'<a href="{E(t["aff_url"])}" rel="sponsored nofollow noopener" target="_blank">' if t.get("aff_url") else f'<a href="{E(t["url"])}" rel="nofollow noopener" target="_blank">'
-    aff_label='<div class="note">Affiliate link</div>' if t.get("aff_label") else ""
+    aff_label='<div class="note">Affiliate link</div>' if t.get("aff_url") else ""
     sk=" ".join(f'data-{k}="{E(t[k])}"' for k in ("tool","free","paid_gbp","paid_usd","checked"))
     return (f'<tr {sk}><td>{link}{E(t["tool"])}</a>{aff_label}'
             f'<div class="note"><a href="/{slug(t["tool"])}/">{E(t["tool"])} free plan details</a></div></td>'
             f'<td>{f}<div class="note">{pub_html(t)}</div>{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
             f'<td>${U(t["paid_usd"])}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
 rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
-fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>). Prices exclude VAT unless stated.'
+fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>), except where a tool publishes its own UK price. Prices exclude VAT unless stated.'
 LOG=sorted(D["changelog"],key=lambda c:c["date"],reverse=True)  # newest first; data.json keeps adding at the end
 def log_li(c): return f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>'
 import datetime
@@ -142,8 +147,10 @@ h=between(h,'<p class="note" id="fx">',"</p>",fxline)
 h=re.sub(r'<!--signup-->.*?<!--/signup-->\n?','',h,flags=re.S); h=re.sub(r'<!--cslink-->.*?<!--/cslink-->\n?','',h,flags=re.S)
 CS_LINK='<!--cslink--><p class="note"><a href="/cheat-sheet/"><strong>Free PDF: the Free Plan Cheat Sheet</strong></a></p><!--/cslink-->'
 h=h.replace('<p class="note" id="fx">'+fxline+'</p>\n','<p class="note" id="fx">'+fxline+'</p>\n'+CS_LINK+'\n'+SIGNUP+'\n',1)
-h=re.sub(r'<section class="box">(<h2>Newsletter</h2><p>Get a weekly email when a free plan changes.</p>|<!--newshead-->.*?<!--/newshead-->)',
-         lambda m:'<section class="box"><!--newshead-->'+NEWS_TOP+'<!--/newshead-->',h,count=1,flags=re.S)
+h=re.sub(r'<section class="box"><!--newshead-->.*?</section>',lambda m:SLACK_BOX,h,count=1,flags=re.S)
+h=re.sub(r'<!--slackbox-->.*?<!--/slackbox-->',lambda m:SLACK_BOX,h,count=1,flags=re.S)
+# scroll hint above the main table (once)
+h=re.sub(r'(<p class="note scrollhint">[^<]*</p>)?<div class="wrap"><table id="t">',lambda m:HINT+'<div class="wrap"><table id="t">',h,count=1)
 h=between(h,'<ul id="log">',"</ul>","".join(log_li(c) for c in LOG))
 h=h.replace('<section><h2>Changelog</h2>','<section id="changelog"><h2>Changelog</h2><p class="note">Newest first.</p>',1)
 h=re.sub(r'<p class="note">Newest first.</p>(<p class="note">Newest first.</p>)+','<p class="note">Newest first.</p>',h)
@@ -160,7 +167,6 @@ h=h.replace('<a href="${esc(t.url)}" rel="nofollow noopener" target="_blank">${e
             '<a href="${esc(t.url)}" rel="nofollow noopener" target="_blank">${esc(t.tool)}</a><div class="note"><a href="/${t.tool.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}/">${esc(t.tool)} free plan details</a></div></td>')
 h=re.sub(r'<!--promise-->.*?<!--/promise-->\n?','',h,flags=re.S); h=re.sub(r'\n?<!--dl-->.*?<!--/dl-->','',h,flags=re.S)
 h=h.replace(SIGNUP.replace('\n'+DL,''),SIGNUP,1)  # compact box (DL stripped above)
-h=h.replace("<!--/newshead-->\n"+BEEHIIV,"<!--/newshead-->\n"+BEEHIIV+"\n"+DL,1)
 open("index.html","w").write(h)
 css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Optional extra content for single tool pages (title/desc override, extra HTML under the main box, extra FAQs).
@@ -171,7 +177,7 @@ TOOL_EXTRA={"Google Antigravity":{
  "desc":"Google Antigravity is free on the Individual plan. More quota costs £18.99 a month (Google AI Pro) or from £79.99 (Ultra). UK prices checked 7 Dec 2026.",
  "lead":"Yes, Google Antigravity is free. The Individual plan costs £0 and includes the app, CLI, IDE extensions and Python SDK, with a weekly agent quota and one model, Gemini 4 Hydrogen. For more quota and models you pay for a Google AI plan: Pro is £18.99 a month in the UK and Ultra starts at £79.99.",
  "html":(f'<section class="box"><h2>Antigravity plans</h2>'
-  '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style><div class="wrap"><table class="nosort"><thead><tr><th>Plan</th><th>UK price</th><th>What you get in Antigravity</th></tr></thead><tbody>'
+  '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style>'+WRAP+'<table class="nosort"><thead><tr><th>Plan</th><th>UK price</th><th>What you get in Antigravity</th></tr></thead><tbody>'
   '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI, IDE extensions and Python SDK; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini 4 Hydrogen only (the other four models were removed on 30 Nov 2026)</td></tr>'
   '<tr><td>Google AI Pro</td><td>£18.99/month</td><td>Generous agent quota refreshed every 5 hours and higher weekly limits; /boost deep reasoning, multi-agent teamwork, Remote Control; Gemini 4 models and Claude Sonnet/Opus 5.5; optional AI credit overages</td></tr>'
   '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; flagship Gemini 4 Neon and Gemini 4 Carbon; full access to third-party partner models and AI credit overages</td></tr>'
@@ -199,7 +205,7 @@ TOOL_EXTRA={"Google Antigravity":{
  "title":"Softr pricing in £ (Nov 2026): free plan, Basic, Pro and Business",
  "desc":"Softr pricing in pounds: what the free plan includes, and what Basic (from about £14.50/month), Pro and Business add. Checked 30 Nov 2026.",
  "html":(f'<section class="box"><h2>Softr plans</h2>'
-  '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style><div class="wrap"><table class="nosort"><thead><tr><th>Plan</th><th>Billed annually</th><th>Billed monthly</th><th>Builders</th><th>App users</th><th>Database records</th><th>Workflow actions</th><th>AI credits/month</th></tr></thead><tbody>'
+  '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style>'+WRAP+'<table class="nosort"><thead><tr><th>Plan</th><th>Billed annually</th><th>Billed monthly</th><th>Builders</th><th>App users</th><th>Database records</th><th>Workflow actions</th><th>AI credits/month</th></tr></thead><tbody>'
   '<tr><td>Free</td><td>£0</td><td>£0</td><td>Up to 3</td><td>5</td><td>5K</td><td>500/mo</td><td>5</td></tr>'
   '<tr><td>Basic</td><td>$19 (about £14.50)/mo, $228 a year</td><td>$25 (about £19.09)/mo</td><td>1 included</td><td>Team: 5 + Client: 5</td><td>50K</td><td>2.5K/mo</td><td>10</td></tr>'
   '<tr><td>Pro</td><td>$99 (about £75.58)/mo, $1,188 a year</td><td>$119 (about £90.84)/mo</td><td>2 included</td><td>Team: 10 + Client: 50</td><td>500K</td><td>10K/mo</td><td>50</td></tr>'
@@ -253,7 +259,7 @@ for t in T:
 {X.get("html","")}
 {SIGNUP}
 {extra}
-{NEWS_BOX}</main>
+{SLACK_BOX}</main>
 <footer class="note"><a href="/">FreeTierWatch</a> is independent and not affiliated with {E(t["tool"])}.<br>{SLACK_SPAN}<br>Made by Caro at <a href="https://www.instagram.com/ainofluff/" target="_blank" rel="noopener">Ainofluff</a><br>© 2026 FreeTierWatch · <a href="/privacy/">Privacy</a></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "f608d8c7c07c493081b69d69a6787c76"}}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>
@@ -308,12 +314,12 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None,note_html
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}</style></head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(c_h1)}</h1></header>
 <main><div class="box">
-<div class="wrap"><table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Plan</th><th>Last checked</th></tr></thead><tbody>{c_rows}</tbody></table></div>{note_html}
+{WRAP}<table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Plan</th><th>Last checked</th></tr></thead><tbody>{c_rows}</tbody></table></div>{note_html}
 <p class="note">£ prices converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices exclude VAT unless stated and change often, so check before you pay. <a href="/">Compare all tools in the table</a></p>
 </div>
 {SIGNUP}
 <section class="box"><h2>FAQ</h2>{"".join(f"<h3>{E(q)}</h3><p>{E(a)}</p>" for q,a in c_qa)}</section>
-{NEWS_BOX}</main>
+{SLACK_BOX}</main>
 <footer class="note"><a href="/">FreeTierWatch</a> is independent and not affiliated with any tool listed.<br>{SLACK_SPAN}<br>Made by Caro at <a href="https://www.instagram.com/ainofluff/" target="_blank" rel="noopener">Ainofluff</a><br>© 2026 FreeTierWatch · <a href="/privacy/">Privacy</a></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "f608d8c7c07c493081b69d69a6787c76"}}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>
@@ -359,12 +365,12 @@ fb_page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta 
 <main><div class="box">
 <p>Google is closing Firebase Studio. It shuts on <strong>22 March 2027</strong>, and since 22 June 2026 nobody can sign up or create a new workspace. If you already have workspaces, you can keep working in them until the sunset date. Apps you already deployed to Firebase keep running, and Firestore, Authentication and App Hosting are not affected. Source: <a href="{FB_SRC}" target="_blank" rel="noopener">Google's Firebase Studio docs</a>.</p>
 <p>Google points people to Google AI Studio or Google Antigravity. Below are those two plus six other tools with a free plan, from our tracker.</p>
-<div class="wrap"><table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Who it suits</th><th>Last checked</th></tr></thead><tbody>{fb_rows}</tbody></table></div>
+{WRAP}<table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Who it suits</th><th>Last checked</th></tr></thead><tbody>{fb_rows}</tbody></table></div>
 <p class="note">£ prices converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}), except Google's own UK prices (Google AI Studio and Antigravity). Prices exclude VAT unless stated and change often, so check before you pay. <a href="/">Compare all tools in the table</a> · <a href="/{CODE_SLUG}/">Compare free AI coding tools</a></p>
 </div>
 {SIGNUP}
 <section class="box"><h2>FAQ</h2>{"".join(f"<h3>{E(q)}</h3><p>{E(a)}</p>" for q,a in fb_qa)}</section>
-{NEWS_BOX}</main>
+{SLACK_BOX}</main>
 <footer class="note"><a href="/">FreeTierWatch</a> is independent and not affiliated with any tool listed, or with Google or Firebase.<br>{SLACK_SPAN}<br>Made by Caro at <a href="https://www.instagram.com/ainofluff/" target="_blank" rel="noopener">Ainofluff</a><br>© 2026 FreeTierWatch · <a href="/privacy/">Privacy</a></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "f608d8c7c07c493081b69d69a6787c76"}}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>
@@ -395,7 +401,7 @@ def md_html(md):
                 rows=[]
                 while i<len(lines) and lines[i].startswith("|"): rows.append([c.strip() for c in lines[i].strip("|").split("|")]); i+=1
                 head,body=rows[0],[r for r in rows[1:] if not set("".join(r))<=set("-: ")]
-                out.append('<div class="wrap"><table class="nosort"><thead><tr>'+"".join(f"<th>{md_inline(c)}</th>" for c in head)+"</tr></thead><tbody>"
+                out.append(WRAP+'<table class="nosort"><thead><tr>'+"".join(f"<th>{md_inline(c)}</th>" for c in head)+"</tr></thead><tbody>"
                            +"".join("<tr>"+"".join(f"<td>{md_inline(c)}</td>" for c in r)+"</tr>" for r in body)+"</tbody></table></div>")
             else:
                 para=[]
@@ -460,6 +466,20 @@ pv=f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name=
 </body></html>
 """
 os.makedirs("privacy",exist_ok=True); open("privacy/index.html","w").write(pv)
+# --- 404 page (GitHub Pages serves /404.html for any missing address; hub #293). Root-relative links only.
+nf=f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | FreeTierWatch</title><meta name="robots" content="noindex">
+{css}</head><body>
+<header><h1>Page not found</h1></header>
+<main><div class="box">
+<p>This page doesn't exist, or it has moved. Every AI app builder's free plan and price in £ is in the main table.</p>
+<p><a href="/"><strong>See all AI app builder free plans →</strong></a></p>
+<p><a href="/{GUIDE_SLUG}/">Which free AI app builder should I pick?</a> · <a href="/{CMP_SLUG}/">Lovable vs Bolt vs Replit</a> · <a href="/{CODE_SLUG}/">Free AI coding tools</a></p>
+</div></main>
+<footer class="note"><a href="/">FreeTierWatch</a> · <a href="/privacy/">Privacy</a></footer>
+</body></html>
+"""
+open("404.html","w").write(nf)
 urls=[("/",checked),("/cheat-sheet/",checked),("/privacy/","2026-11-02"),(f"/{CMP_SLUG}/",cchk),(f"/{CODE_SLUG}/",code_chk),(f"/{FB_SLUG}/",fbchk),(f"/{GUIDE_SLUG}/",G_CHECKED)]+[(f"/{slug(t['tool'])}/",t["checked"]) for t in T]
 open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u,d in urls)+"</urlset>\n")
 print("\n".join(SITE+u for u,_ in urls))

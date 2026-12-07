@@ -497,6 +497,12 @@
    "tool": "Replit",
    "change": "Replit Support says the free Starter plan is no longer available for existing accounts either, and that personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given). Eligible new builders can try Core free for 3 days. Replit's docs still describe Starter for existing users. Core is unchanged at $20/month ($18 billed annually).",
    "source": "https://www.reddit.com/r/replit/comments/1ycqw7h/starter_plan_changes_faq/"
+  },
+  {
+   "date": "2026-12-07",
+   "tool": "Google Antigravity",
+   "change": "The free Individual plan now lists the Python SDK alongside the app, CLI and IDE extensions. Still Gemini 4 Hydrogen only; prices unchanged (Pro £18.99/month in the UK).",
+   "source": "https://antigravity.google/pricing"
   }
  ]
 }

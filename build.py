@@ -80,10 +80,18 @@ import datetime
 _latest=datetime.date.fromisoformat(LOG[0]["date"]); WEEK=[c for c in LOG if (_latest-datetime.date.fromisoformat(c["date"])).days<7]
 WEEK_BOX=(f'<!--week--><section class="box"><h2>What changed this week</h2><p class="note">Changes logged in the 7 days to {E(LOG[0]["date"])}. '
           f'<a href="#changelog">Full changelog</a></p><ul>'+"".join(log_li(c) for c in WEEK)+'</ul></section><!--/week-->')
+def dlong(d):
+    import datetime; x=datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
+# £ text for a US$ amount at the current rate in data.json, e.g. G(20) -> "£15.39" (so an FX update never leaves stale £ figures)
+def G(usd): return f"£{usd*FX['usd_gbp']:,.2f}"
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
 # Hand-written FAQ answers that replace the generated "Is X free?" answer (used on every page that shows it).
 # Replit: Starter closed to new builders (docs.replit.com, Nov 2026) and to existing accounts per Replit Support on r/replit (4 Dec 2026); docs.replit.com still lags (checked 4 Dec 2026).
-FAQ_OVERRIDE={"Replit":"No, not any more. Replit Support said on 4 Dec 2026 that the Starter plan is no longer available for existing accounts, and the 3-day Core trial is the only way in for eligible new builders. Replit also said personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given); you can still view files read-only and export them (Settings > Workspace overview > Export Apps; the emailed link expires after 7 days). Replit's own docs have not caught up yet. Checked 2026-12-04."}
+FAQ_OVERRIDE={"Replit":"No, not any more. Replit Support said on 4 Dec 2026 that the Starter plan is no longer available for existing accounts, and the 3-day Core trial is the only way in for eligible new builders. Replit also said personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given); you can still view files read-only and export them (Settings > Workspace overview > Export Apps; the emailed link expires after 7 days). Replit's own docs have not caught up yet. Checked "+by["Replit"]["checked"]+"."}
+# Lovable (hub #297): free-plan facts from docs.lovable.dev/introduction/subscription-plans and the lovable.dev/pricing FAQ.
+LOV_CHK=dlong(by["Lovable"]["checked"])
+FAQ_OVERRIDE["Lovable"]=(f"Yes. Lovable's free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month, "
+    f"with unlimited workspace members. Apps publish on a lovable.app address; a custom domain needs a paid plan. Pro is $25 a month (about {G(25)}). Checked {LOV_CHK}.")
 # Short free-plan text for the home "best free plan" FAQ answer (falls back to the full free text)
 FREE_SHORT={"Replit":"No free plan now (Starter closed, 3-day Core trial instead)"}
 # "Checked" wording for a group of tools: one date if they match, else the usual date plus the odd ones out
@@ -108,7 +116,9 @@ FB_SLUG="firebase-studio-alternatives"
 FB_LINK=f'<p><a href="/{FB_SLUG}/">Firebase Studio is closing: free alternatives compared</a></p>'
 CODE_LINK=f'<p><a href="/{CODE_SLUG}/">Compare free AI coding tools: Cursor, Windsurf, GitHub Copilot, Kiro and Antigravity</a></p>'
 faqhtml=('<section id="faq"><h2>FAQ</h2>'+"".join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q,a in faq)
-         +f'<p><a href="/{CMP_SLUG}/">Compare Lovable, Bolt and Replit side by side</a></p>'+CODE_LINK+FB_LINK+'<p><a href="/google-antigravity/">Is Google Antigravity free? Pricing in £</a> · <a href="/emergent/">Is Emergent free? Free credits and price in £</a></p>'+f'<p><a href="/{GUIDE_SLUG}/">Free guide: which free AI app builder should I pick?</a></p></section>')
+         +f'<p><a href="/{CMP_SLUG}/">Compare Lovable, Bolt and Replit side by side</a></p>'+CODE_LINK+FB_LINK+'<p><a href="/google-antigravity/">Is Google Antigravity free? Pricing in £</a> · <a href="/emergent/">Is Emergent free? Free credits and price in £</a> · <a href="/google-ai-studio/">Is Google AI Studio free? Free quota and price in £</a></p>'+f'<p><a href="/{GUIDE_SLUG}/">Free guide: which free AI app builder should I pick?</a></p></section>')
+# Machine-readable modified date for og:type=article pages (Ahrefs "Article page missing machine-readable dates", hub #297)
+def amod(d): return f'<meta property="article:modified_time" content="{d}">'
 def jsonld(x): return '<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>'
 def faqld(qa): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qa]}
 def gbpa(t):
@@ -121,6 +131,8 @@ def others(t,n=4):
     i=ALPHA.index(t); return [ALPHA[(i+k)%len(ALPHA)] for k in range(1,n+1)]
 ld=[{"@context":"https://schema.org","@type":"WebSite","name":"FreeTierWatch","url":SITE+"/","inLanguage":"en-GB",
      "description":"Independent, dated tracker of free plans and cheapest paid plans for AI app builders, with prices in GBP."},
+    {"@context":"https://schema.org","@type":"WebPage","name":"AI app builder free plans and prices in £","url":SITE+"/","dateModified":checked,
+     "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}},
     {"@context":"https://schema.org","@type":"ItemList","name":"AI app builder free plans and prices in £","itemListElement":
      [{"@type":"ListItem","position":i+1,"name":t["tool"],"url":f'{SITE}/{slug(t["tool"])}/'} for i,t in enumerate(T)]},
     {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]
@@ -170,11 +182,11 @@ h=h.replace(SIGNUP.replace('\n'+DL,''),SIGNUP,1)  # compact box (DL stripped abo
 open("index.html","w").write(h)
 css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Optional extra content for single tool pages (title/desc override, extra HTML under the main box, extra FAQs).
-# Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page, checked 30 Nov 2026.
+# Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page (check date from data.json).
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
 TOOL_EXTRA={"Google Antigravity":{
  "title":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
- "desc":"Google Antigravity is free on the Individual plan. More quota costs £18.99 a month (Google AI Pro) or from £79.99 (Ultra). UK prices checked 7 Dec 2026.",
+ "desc":"Google Antigravity is free on the Individual plan. More quota costs £18.99 a month (Google AI Pro) or from £79.99 (Ultra). UK prices checked "+dlong(by["Google Antigravity"]["checked"])+".",
  "lead":"Yes, Google Antigravity is free. The Individual plan costs £0 and includes the app, CLI, IDE extensions and Python SDK, with a weekly agent quota and one model, Gemini 4 Hydrogen. For more quota and models you pay for a Google AI plan: Pro is £18.99 a month in the UK and Ultra starts at £79.99.",
  "html":(f'<section class="box"><h2>Antigravity plans</h2>'
   '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style>'+WRAP+'<table class="nosort"><thead><tr><th>Plan</th><th>UK price</th><th>What you get in Antigravity</th></tr></thead><tbody>'
@@ -182,43 +194,56 @@ TOOL_EXTRA={"Google Antigravity":{
   '<tr><td>Google AI Pro</td><td>£18.99/month</td><td>Generous agent quota refreshed every 5 hours and higher weekly limits; /boost deep reasoning, multi-agent teamwork, Remote Control; Gemini 4 models and Claude Sonnet/Opus 5.5; optional AI credit overages</td></tr>'
   '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; flagship Gemini 4 Neon and Gemini 4 Carbon; full access to third-party partner models and AI credit overages</td></tr>'
   '</tbody></table></div>'
-  f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked 7 Dec 2026.</p>'
+  f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked '+dlong(by["Google Antigravity"]["checked"])+'.</p>'
   '<p>There is no separate Antigravity subscription. The free Individual plan is the starting point, and higher limits come with a Google AI plan: Google AI Pro at £18.99/month or Google AI Ultra from £79.99/month in the UK. Google\'s pricing page says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can\'t use them; work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.</p>'
   f'<p><a href="/{CODE_SLUG}/">Compare free AI coding tools</a> · <a href="/{FB_SLUG}/">Firebase Studio is closing: free alternatives</a></p></section>'),
- "qa":[("How much does Google Antigravity cost?","£0 on the free Individual plan. For higher limits and more models you need a Google AI plan: Google AI Pro at £18.99 a month, or Google AI Ultra at £79.99 (5x) or £189.99 (20x) a month. These are Google's own UK prices, checked 7 Dec 2026. In the US, Pro is $19.99 a month."),
-       ("What changed on the free plan on 30 November 2026?","Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan. Checked again on 7 December 2026, the free plan still lists one model, Gemini 4 Hydrogen. Higher limits come with Google AI Pro (£18.99 a month in the UK)."),
+ "qa":[("How much does Google Antigravity cost?","£0 on the free Individual plan. For higher limits and more models you need a Google AI plan: Google AI Pro at £18.99 a month, or Google AI Ultra at £79.99 (5x) or £189.99 (20x) a month. These are Google's own UK prices, checked "+dlong(by["Google Antigravity"]["checked"])+". In the US, Pro is $19.99 a month."),
+       ("What changed on the free plan on 30 November 2026?","Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan. Checked again on "+dlong(by["Google Antigravity"]["checked"])+", the free plan still lists one model, Gemini 4 Hydrogen. Higher limits come with Google AI Pro (£18.99 a month in the UK)."),
        ("Is there a separate Antigravity subscription?","No. Higher Antigravity limits come with a Google AI plan: Google AI Pro (£18.99/month in the UK) or Google AI Ultra (from £79.99/month in the UK)."),
        ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]},
  # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
  # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing, checked 30 Nov 2026.
  "Emergent":{
- "title":"Is Emergent Free? Yes, 10 Credits a Month. Paid From £15.27",
- "desc":"Yes. Emergent's free plan gives 10 credits a month for web and mobile apps. Standard costs $20 (about £15.27) a month, or $17 billed yearly. Checked 7 Dec 2026.",
- "lead":"Yes, Emergent is free to start: you get 10 credits a month. The cheapest paid plan, Standard, costs $20 a month (about £15.27), or $17 a month billed yearly (about £12.98), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
- "qa":[("How much does Emergent cost?","Free gives 10 credits a month. Standard costs $20 a month (about £15.27), or $17 a month billed yearly (about £12.98), with 100 credits. Pro costs $200 a month (about £152.68), or $167 a month billed yearly (about £127.49). Checked 7 Dec 2026."),
-       ("Is Emergent cheaper if I pay yearly?","Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked 7 Dec 2026.")]},
+ "title":f"Is Emergent Free? Yes, 10 Credits a Month. Paid From {G(20)}",
+ "desc":f"Yes. Emergent's free plan gives 10 credits a month for web and mobile apps. Standard costs $20 (about {G(20)}) a month, or $17 billed yearly. Checked {dlong(by["Emergent"]["checked"])}.",
+ "lead":f"Yes, Emergent is free to start: you get 10 credits a month. The cheapest paid plan, Standard, costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
+ "qa":[("How much does Emergent cost?",f"Free gives 10 credits a month. Standard costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Pro costs $200 a month (about {G(200)}), or $167 a month billed yearly (about {G(167)}). Checked {dlong(by["Emergent"]["checked"])}."),
+       ("Is Emergent cheaper if I pay yearly?",f"Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked {dlong(by["Emergent"]["checked"])}.")]},
  "Windsurf":{
- "title":"Windsurf (now Devin Desktop) free plan & price in £ (Nov 2026)",
- "desc":"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about £15.27)/month. Checked 30 Nov 2026."},
- # Softr pricing page (all from softr.io/pricing "Plans at a glance", checked 30 Nov 2026; £ at 0.7634).
+ "title":f"Windsurf (now Devin Desktop) free plan & price in £ ({month(by['Windsurf']['checked'])})",
+ "desc":f"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about {G(20)})/month. Checked {dlong(by['Windsurf']['checked'])}."},
+ "Lovable":{
+ "title":"Lovable free plan: daily credits and Pro price in £",
+ "desc":f"Yes, Lovable has a free plan: 5 build credits a day (30 a month) plus 20 Cloud credits. Pro is $25 (about {G(25)}) a month. Checked {LOV_CHK}.",
+ "lead":f"Yes, Lovable is free to start. The free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month. Pro costs $25 a month (about {G(25)}) billed monthly, or $250 a year.",
+ "qa":[("How much is Lovable Pro in pounds?",f"Lovable Pro is $25 a month billed monthly, or $250 a year ($21 a month), per Lovable's docs. That's about {G(25)} a month at 1 USD = {FX['usd_gbp']} GBP ({dlong(FX['date'])}). Lovable's UK pricing page shows Pro at £22 a month, its own local price. Checked {LOV_CHK}."),
+       ("What happens when Lovable's daily credits run out?",f"On the free plan, the 5 daily build credits reset every day at 00:00 UTC and don't roll over. Once you've used 30 in a calendar month, Lovable stops giving daily credits until the 1st of the next month. Checked {LOV_CHK}.")]},
+ # Google AI Studio (hub #297): only facts already in data.json for this tool.
+ "Google AI Studio":{
+ "title":"Is Google AI Studio free? Free quota and AI Pro price in £",
+ "desc":f"Yes. Google AI Studio's Build mode is free with a daily quota that resets daily. Google AI Pro (£18.99 a month in the UK) raises the limits. Checked {dlong(by['Google AI Studio']['checked'])}.",
+ "lead":"Yes, Google AI Studio is free to use. Build mode is free with a modest daily quota that resets every day, for web and Android apps. There is no separate AI Studio plan: Google AI Pro, at £18.99 a month in the UK, gives higher daily AI Studio quotas.",
+ "qa":[("Is there a paid Google AI Studio plan?",f"No. There is no separate AI Studio plan. Google AI Pro gives higher daily AI Studio quotas, at £18.99 a month in the UK (Google's own UK price; $19.99 in the US). Checked {dlong(by['Google AI Studio']['checked'])}."),
+       ("Does the Google AI Studio free quota reset?","Yes. Build mode's free quota resets daily.")]},
+ # Softr pricing page (all from softr.io/pricing "Plans at a glance"; dates from data.json, £ from data.json fx via G()).
  "Softr":{
- "title":"Softr pricing in £ (Nov 2026): free plan, Basic, Pro and Business",
- "desc":"Softr pricing in pounds: what the free plan includes, and what Basic (from about £14.50/month), Pro and Business add. Checked 30 Nov 2026.",
+ "title":f"Softr pricing in £ ({month(by['Softr']['checked'])}): free plan, Basic, Pro and Business",
+ "desc":f"Softr pricing in pounds: what the free plan includes, and what Basic (from about {G(19)}/month), Pro and Business add. Checked {dlong(by['Softr']['checked'])}.",
  "html":(f'<section class="box"><h2>Softr plans</h2>'
   '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style>'+WRAP+'<table class="nosort"><thead><tr><th>Plan</th><th>Billed annually</th><th>Billed monthly</th><th>Builders</th><th>App users</th><th>Database records</th><th>Workflow actions</th><th>AI credits/month</th></tr></thead><tbody>'
   '<tr><td>Free</td><td>£0</td><td>£0</td><td>Up to 3</td><td>5</td><td>5K</td><td>500/mo</td><td>5</td></tr>'
-  '<tr><td>Basic</td><td>$19 (about £14.50)/mo, $228 a year</td><td>$25 (about £19.09)/mo</td><td>1 included</td><td>Team: 5 + Client: 5</td><td>50K</td><td>2.5K/mo</td><td>10</td></tr>'
-  '<tr><td>Pro</td><td>$99 (about £75.58)/mo, $1,188 a year</td><td>$119 (about £90.84)/mo</td><td>2 included</td><td>Team: 10 + Client: 50</td><td>500K</td><td>10K/mo</td><td>50</td></tr>'
-  '<tr><td>Business</td><td>$329 (about £251.16)/mo, $3,948 a year</td><td>$395 (about £301.54)/mo</td><td>3 included</td><td>Team: 30 + Client: 100</td><td>1M</td><td>25K/mo</td><td>100</td></tr>'
+  f'<tr><td>Basic</td><td>$19 (about {G(19)})/mo, $228 a year</td><td>$25 (about {G(25)})/mo</td><td>1 included</td><td>Team: 5 + Client: 5</td><td>50K</td><td>2.5K/mo</td><td>10</td></tr>'
+  f'<tr><td>Pro</td><td>$99 (about {G(99)})/mo, $1,188 a year</td><td>$119 (about {G(119)})/mo</td><td>2 included</td><td>Team: 10 + Client: 50</td><td>500K</td><td>10K/mo</td><td>50</td></tr>'
+  f'<tr><td>Business</td><td>$329 (about {G(329)})/mo, $3,948 a year</td><td>$395 (about {G(395)})/mo</td><td>3 included</td><td>Team: 30 + Client: 100</td><td>1M</td><td>25K/mo</td><td>100</td></tr>'
   '</tbody></table></div>'
   '<p>Enterprise: custom pricing (contact sales).</p>'
-  '<p class="note">All prices in USD, excluding tax. Annual prices are the per-month rate when you pay for a year up front. £ converted at 1 USD = 0.7634 GBP. Source: <a href="https://www.softr.io/pricing" target="_blank" rel="noopener">Softr pricing</a>. Checked 30 Nov 2026.</p>'
+  f'<p class="note">All prices in USD, excluding tax. Annual prices are the per-month rate when you pay for a year up front. £ converted at 1 USD = {FX["usd_gbp"]} GBP. Source: <a href="https://www.softr.io/pricing" target="_blank" rel="noopener">Softr pricing</a>. Checked {dlong(by['Softr']['checked'])}.</p>'
   '<h2>What the free plan gives you</h2>'
   '<p>Softr\'s free plan includes "Unlimited Apps, Databases, Workflows, and Agents", within the limits in the table above. Free apps run on Softr domains with a Softr badge, and there\'s no custom domain on Free. Basic adds a custom domain (1 included), removes Softr branding, and adds automated database backup and more workflow actions.</p>'
   '<h2>Add-ons</h2>'
   '<p>Extra custom domains cost $13/month billed annually or $15/month billed monthly. AI credit packs start at $10/month for 100 credits. Extra builders on Basic cost $5/month billed annually or $6/month billed monthly.</p>'
   f'<p><a href="/glide/">Glide free plan</a> · <a href="/weweb/">WeWeb free plan</a> · <a href="/{GUIDE_SLUG}/">Free guide: which free AI app builder should I pick?</a></p></section>'),
- "qa":[("How much does Softr cost per month?","Softr Basic is $19/month billed annually (about £14.50) or $25 billed monthly (about £19.09). Pro is $99/month billed annually or $119 billed monthly, and Business is $329/month billed annually or $395 billed monthly. Prices are in USD, excluding tax. Checked 30 Nov 2026."),
+ "qa":[("How much does Softr cost per month?",f"Softr Basic is $19/month billed annually (about {G(19)}) or $25 billed monthly (about {G(25)}). Pro is $99/month billed annually or $119 billed monthly, and Business is $329/month billed annually or $395 billed monthly. Prices are in USD, excluding tax. Checked {dlong(by['Softr']['checked'])}."),
        ("Does Softr's free plan include a custom domain?","No. Free apps use Softr domains with a Softr badge. Basic includes 1 custom domain and removes the Softr branding."),
        ("How many AI credits does Softr's free plan include?","5 a month (Basic 10, Pro 50, Business 100). Extra AI credit packs start at $10/month for 100 credits.")]}}
 # --- tool pages
@@ -244,7 +269,7 @@ for t in T:
          f'<p class="note">Affiliate link: if you sign up through it, FreeTierWatch may earn a commission at no extra cost to you. That never changes what\'s on this page.</p>') if t.get("aff_url") else ""
     page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}/{s}/">
-<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{s}/">{OG}
+<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{s}/">{amod(t["checked"])}{OG}
 <script type="application/ld+json">{json.dumps(pl,ensure_ascii=False)}</script>{jsonld(faqld(tqa))}{jsonld(crumbs)}
 {css}</head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
@@ -265,18 +290,20 @@ for t in T:
 </body></html>
 '''
     os.makedirs(s,exist_ok=True); open(f"{s}/index.html","w").write(page)
-def dlong(d):
-    import datetime; x=datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
 def drange(a,b): return dlong(a) if a==b else f"{dlong(a)} to {dlong(b)}"
 cs_title=f"The Free Plan Cheat Sheet: AI app builders ({month(CS_META['edition'])})"
 CS_CHECKED=drange(CS_META["checked_from"],CS_META["checked_to"])
 def png_size(f):
     import struct; b=open(f,"rb").read(24); return struct.unpack(">II",b[16:24])
 CS_IMG_W,CS_IMG_H=png_size("cheat-sheet/page-1.png")
-cs_desc=f"Free {CS_META['pages']}-page PDF: what {CS_META['tools']} AI app builders and coding tools give you free, which let you publish for free, and the cheapest paid plan in £. Checked {CS_CHECKED}."
+cs_desc=f"Free {CS_META['pages']}-page PDF: what {CS_META['tools']} AI app builders and coding tools give you free, who lets you publish free, and the cheapest paid plan in £. Checked {CS_CHECKED}."
+if len(cs_desc)>160: cs_desc=f"Free {CS_META['pages']}-page PDF: {CS_META['tools']} AI app builders' free plans, who lets you publish free, and the cheapest paid plan in £. Checked {CS_CHECKED}."
+cs_pl={"@context":"https://schema.org","@type":"WebPage","name":cs_title,"url":f"{SITE}/cheat-sheet/","dateModified":CS_META["edition"],"description":cs_desc,
+       "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
 cs=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(cs_title)}</title><meta name="description" content="{E(cs_desc)}"><link rel="canonical" href="{SITE}/cheat-sheet/">
-<meta property="og:title" content="{E(cs_title)}"><meta property="og:description" content="{E(cs_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/cheat-sheet/">{OG}
+<meta property="og:title" content="{E(cs_title)}"><meta property="og:description" content="{E(cs_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/cheat-sheet/">{amod(CS_META["edition"])}{OG}
+{jsonld(cs_pl)}
 {css}</head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(cs_title)}</h1></header>
 <main><div class="box">
@@ -309,7 +336,7 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None,note_html
                    f'<td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">official pricing</a></div></td></tr>' for t in CT)
     cmp_page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(c_title)}</title><meta name="description" content="{E(c_desc)}"><link rel="canonical" href="{SITE}/{cslug}/">
-<meta property="og:title" content="{E(c_title)}"><meta property="og:description" content="{E(c_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{cslug}/">{OG}
+<meta property="og:title" content="{E(c_title)}"><meta property="og:description" content="{E(c_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{cslug}/">{amod(cchk)}{OG}
 {jsonld(c_pl)}{jsonld(faqld(c_qa))}
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}</style></head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(c_h1)}</h1></header>
@@ -358,7 +385,7 @@ fb_rows="".join(f'<tr><td><a href="/{slug(t["tool"])}/">{E(t["tool"])}</a></td><
                 f'<td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">official pricing</a></div></td></tr>' for t,(n,w) in zip(FT,FB))
 fb_page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(fb_title)}</title><meta name="description" content="{E(fb_desc)}"><link rel="canonical" href="{SITE}/{FB_SLUG}/">
-<meta property="og:title" content="{E(fb_title)}"><meta property="og:description" content="{E(fb_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{FB_SLUG}/">{OG}
+<meta property="og:title" content="{E(fb_title)}"><meta property="og:description" content="{E(fb_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{FB_SLUG}/">{amod(fbchk)}{OG}
 {jsonld(fb_pl)}{jsonld(faqld(fb_qa))}
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}</style></head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(fb_title)}</h1></header>
@@ -413,14 +440,14 @@ g_md=open("free-builder-guide.md").read()
 _PO={"Yes":0,"No":1,"Not stated":2,"No hosting":3}
 g_md=g_md.replace("{{PUBLISH_TABLE}}","| Tool | Publish free? | Details |\n|---|---|---|\n"+"\n".join(
     f'| **{t["tool"]}** | {t["publish"]["answer"]} | {t["publish"]["text"].replace("|","/")} |' for t in sorted((t for t in T if t.get("publish")),key=lambda t:(_PO.get(t["publish"]["answer"],9),t["tool"].lower())))); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-12-04"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+G_CHECKED="2026-12-08"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
-g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked 30 Nov 2026."
+g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked "+dlong(G_CHECKED)+"."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,
       "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
 guide=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(g_title)}</title><meta name="description" content="{E(g_desc)}"><link rel="canonical" href="{SITE}/{GUIDE_SLUG}/">
-<meta property="og:title" content="{E(g_title)}"><meta property="og:description" content="{E(g_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{GUIDE_SLUG}/">{OG}
+<meta property="og:title" content="{E(g_title)}"><meta property="og:description" content="{E(g_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{GUIDE_SLUG}/">{amod(G_CHECKED)}{OG}
 {jsonld(g_pl)}
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}hr{{border:0;border-top:1px solid #ddd;margin:1.5rem 0}}</style></head><body>
 <header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(g_title)}</h1></header>
@@ -483,6 +510,11 @@ open("404.html","w").write(nf)
 urls=[("/",checked),("/cheat-sheet/",checked),("/privacy/","2026-11-02"),(f"/{CMP_SLUG}/",cchk),(f"/{CODE_SLUG}/",code_chk),(f"/{FB_SLUG}/",fbchk),(f"/{GUIDE_SLUG}/",G_CHECKED)]+[(f"/{slug(t['tool'])}/",t["checked"]) for t in T]
 open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u,d in urls)+"</urlset>\n")
 print("\n".join(SITE+u for u,_ in urls))
+# Warn about meta descriptions over 160 characters (search engines cut longer ones; Ahrefs flags them). Hub #297.
+import glob
+for f in sorted(glob.glob("*/index.html"))+["index.html"]:
+    m=re.search(r'<meta name="description" content="([^"]*)"',open(f).read())
+    if m and len(html.unescape(m.group(1)))>160: print(f"WARNING: meta description is {len(html.unescape(m.group(1)))} characters (over 160): {f}")
 
 # --- cheat sheet PDF, generated from data.json. Only runs with `python3 build.py --pdf` (needs chromium + pdftoppm).
 # Writes downloads/free-plan-cheat-sheet.pdf (and the same bytes to /cheatsheet.pdf for old links),
@@ -516,11 +548,11 @@ if "--pdf" in sys.argv:
     yearly=[t["tool"] for t in T if t.get("billing")=="annual"]
     sheet=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>The Free Plan Cheat Sheet</title><style>
 @page{{size:A4;margin:10mm 11mm 10mm}}
-body{{font-family:Inter,"Inter Variable",sans-serif;color:#1f2933;font-size:7.7pt;line-height:1.3;margin:0}}
+body{{font-family:Inter,"Inter Variable",sans-serif;color:#1f2933;font-size:7.7pt;line-height:1.22;margin:0}}
 .kick{{color:#1f6f54;font-weight:700;letter-spacing:.12em;font-size:7.5pt}}h1{{font-size:16pt;margin:1px 0 2px}}h2{{font-size:11pt;margin:8px 0 3px}}
 .lead{{color:#52606d;font-size:8.6pt;margin:0 0 4px}}.chips span{{display:inline-block;background:#e6f2ec;color:#1f6f54;border-radius:9px;padding:2px 9px;margin:0 5px 0 0;font-weight:600;font-size:7.8pt}}
 table{{width:100%;border-collapse:collapse;margin-top:5px}}th{{text-align:left;font-size:6.6pt;letter-spacing:.08em;color:#52606d;border-bottom:2px solid #1f6f54;padding:3px 4px}}
-td{{padding:2.4px 4px;border-bottom:1px solid #e4e7eb;vertical-align:top}}tr{{break-inside:avoid}}.grp td{{background:#f0f4f8;font-weight:700;font-size:8pt}}
+td{{padding:1.8px 4px;border-bottom:1px solid #e4e7eb;vertical-align:top}}tr{{break-inside:avoid}}.grp td{{background:#f0f4f8;font-weight:700;font-size:8pt}}
 .tool{{font-weight:700;white-space:nowrap}}.usd{{color:#7b8794}}.sub{{color:#7b8794;font-size:6.8pt}}
 .pub{{font-weight:700;border-radius:7px;padding:1px 6px;font-size:7.6pt;white-space:nowrap}}.yes{{background:#e3f6ea;color:#1b7a43}}.no{{background:#fde8e8;color:#b42318}}.na{{background:#eef0f2;color:#52606d}}
 .note{{color:#7b8794;font-size:7.4pt;margin-top:6px}}ul{{margin:4px 0;padding-left:16px}}li{{margin:2px 0}}

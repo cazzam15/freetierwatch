@@ -32,18 +32,25 @@ HINT='<p class="note scrollhint">Swipe the table sideways to see prices and date
 WRAP=HINT+'<div class="wrap">'
 # US$ price text: whole dollars as "25", others with 2 decimals ("17.50", "19.99")
 def U(x): return str(int(x)) if float(x).is_integer() else f"{x:.2f}"
+# £ for a tool's paid plan. Most tools: "$25 (about £19.44)", converted at the FX rate. Tools that publish their own
+# UK price (gbp_native, other than Google, whose wording is unchanged) show that price instead: "£22.00 (Lovable's UK price; $25 in the US)".
+def own_uk(t): return bool(t.get("gbp_native")) and not t["tool"].startswith("Google")
+def pr(t):
+    if own_uk(t): return f'£{t["paid_gbp"]:.2f} ({t["tool"]}\'s UK price; ${U(t["paid_usd"])} in the US)'
+    return f'${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f})'
+def pm(t): return f'£{t["paid_gbp"]:.2f}/month (UK price)' if own_uk(t) else f'about £{t["paid_gbp"]:.2f}/month'
 def free_txt(t): return "Unclear (not shown on the pricing page when checked)" if t["free"]=="unclear" else t["free"]
 # Meta description <= 160 chars (search engines cut longer ones). Use the full line if it fits,
 # else the first part of the free plan and the paid plan name, else just the paid plan.
 def tool_desc(t):
-    full=f'{t["tool"]} free plan: {free_txt(t)}. Cheapest paid: {t["paid_plan"]}, ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f})/month. Checked {t["checked"]}.'
+    full=f'{t["tool"]} free plan: {free_txt(t)}. Cheapest paid: {t["paid_plan"]}, {pr(t)}/month. Checked {t["checked"]}.'
     if len(full)<=160: return full
     plan=re.split(r",| \(",t["paid_plan"])[0]
     parts=[s.strip() for s in re.split(r";|, (?![^(]*\))",free_txt(t).rstrip("."))]
-    best=f'{t["tool"]} free plan explained, plus the cheapest paid plan ({plan}, about £{t["paid_gbp"]:.2f}/month). Checked {t["checked"]}.'
+    best=f'{t["tool"]} free plan explained, plus the cheapest paid plan ({plan}, {pm(t)}). Checked {t["checked"]}.'
     for n in range(1,len(parts)+1):
         free=", ".join(parts[:n])
-        for paid in (f'{plan}, about £{t["paid_gbp"]:.2f}/month', f'{plan}, ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f})/month'):
+        for paid in (f'{plan}, {pm(t)}', f'{plan}, {pr(t)}/month'):
             d=f'{t["tool"]} free plan: {free}. Cheapest paid: {paid}. Checked {t["checked"]}.'
             if len(d)<=160 and len(d)>len(best): best=d
     return best
@@ -91,7 +98,7 @@ FAQ_OVERRIDE={"Replit":"No, not any more. Replit Support said on 4 Dec 2026 that
 # Lovable (hub #297): free-plan facts from docs.lovable.dev/introduction/subscription-plans and the lovable.dev/pricing FAQ.
 LOV_CHK=dlong(by["Lovable"]["checked"])
 FAQ_OVERRIDE["Lovable"]=(f"Yes. Lovable's free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month, "
-    f"with unlimited workspace members. Apps publish on a lovable.app address; a custom domain needs a paid plan. Pro is $25 a month (about {G(25)}). Checked {LOV_CHK}.")
+    f"with unlimited workspace members. Apps publish on a lovable.app address; a custom domain needs a paid plan. Pro is £22 a month on Lovable's UK pricing page ($25 in the US). Checked {LOV_CHK}.")
 # Short free-plan text for the home "best free plan" FAQ answer (falls back to the full free text)
 FREE_SHORT={"Replit":"No free plan now (Starter closed, 3-day Core trial instead)"}
 # "Checked" wording for a group of tools: one date if they match, else the usual date plus the odd ones out
@@ -103,12 +110,12 @@ def chk_txt(ts,sep=" ("):
 def faqa(name):
     t=by[name]
     if name in FAQ_OVERRIDE: return FAQ_OVERRIDE[name]
-    if t["free"]=="unclear": return f'Unclear. When we last checked ({t["checked"]}), {name}\'s pricing page did not show free plan details. Its cheapest paid plan is {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month.'
-    return f'Yes, {name} has a free plan: {t["free"]}. The cheapest paid plan is {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
+    if t["free"]=="unclear": return f'Unclear. When we last checked ({t["checked"]}), {name}\'s pricing page did not show free plan details. Its cheapest paid plan is {t["paid_plan"]} at {pr(t)} a month.'
+    return f'Yes, {name} has a free plan: {t["free"]}. The cheapest paid plan is {t["paid_plan"]} at {pr(t)} a month. Checked {t["checked"]}.'
 faq=[("Which AI app builder has the best free plan?",
       "It depends what you are building. As of "+chk_txt(T)+": "+"; ".join(f'{t["tool"]}: {FREE_SHORT.get(t["tool"],free_txt(t))}' for t in T if t["free"]!="unclear")+". Compare them in the table above."),
      ("Which AI app builder is cheapest to upgrade?",
-      f'{cheap["tool"]} has the lowest cheapest paid plan in our table: {cheap["paid_plan"]} at ${U(cheap["paid_usd"])} (about £{cheap["paid_gbp"]:.2f}) a month.'+(f' Note: {cheap["note"]}' if cheap["note"] else "")),
+      f'{cheap["tool"]} has the lowest cheapest paid plan in our table: {cheap["paid_plan"]} at {pr(cheap)} a month.'+(f' Note: {cheap["note"]}' if cheap["note"] else "")),
      ("Is Lovable free?",faqa("Lovable")),("Is Bolt.new free?",faqa("Bolt.new")),("Is Replit free?",faqa("Replit"))]
 CMP=["Lovable","Bolt.new","Replit"]; CMP_SLUG="lovable-vs-bolt-vs-replit"
 CODE=["Cursor","Windsurf","GitHub Copilot","Kiro","Google Antigravity"]; CODE_SLUG="free-ai-coding-tools"
@@ -122,8 +129,9 @@ def amod(d): return f'<meta property="article:modified_time" content="{d}">'
 def jsonld(x): return '<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>'
 def faqld(qa): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qa]}
 def gbpa(t):
-    p=f'{t["tool"]}\'s cheapest paid plan is {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month'
+    p=f'{t["tool"]}\'s cheapest paid plan is {t["paid_plan"]} at {pr(t)} a month'
     # Google's own UK prices (Google AI Studio, or any tool with "gbp_native": true) are not conversions
+    if own_uk(t): return f'{p}. £{t["paid_gbp"]:.2f} is {t["tool"]}\'s own UK price, not a conversion. Checked {t["checked"]}.'
     if t.get("gbp_native") or t["tool"]=="Google AI Studio": return f'{p}. £{t["paid_gbp"]:.2f} is Google\'s own UK price, not a conversion. Checked {t["checked"]}.'
     return f'{p}, converted at 1 USD = {FX["usd_gbp"]} GBP on {FX["date"]}. Checked {t["checked"]}.'
 ALPHA=sorted(T,key=lambda t:t["tool"].lower())
@@ -204,8 +212,8 @@ TOOL_EXTRA={"Google Antigravity":{
  # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
  # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing, checked 30 Nov 2026.
  "Emergent":{
- "title":f"Is Emergent Free? Yes, 10 Credits a Month. Paid From {G(20)}",
- "desc":f"Yes. Emergent's free plan gives 10 credits a month for web and mobile apps. Standard costs $20 (about {G(20)}) a month, or $17 billed yearly. Checked {dlong(by["Emergent"]["checked"])}.",
+ "title":"Is Emergent free? Free credits, publishing and price in £",
+ "desc":f"Yes, Emergent has a free plan with 10 credits a month, but a live app takes at least 50 credits. Standard is $20 (about {G(20)}) a month. Checked {dlong(by['Emergent']['checked'])}.",
  "lead":f"Yes, Emergent is free to start: you get 10 credits a month. The cheapest paid plan, Standard, costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
  "qa":[("How much does Emergent cost?",f"Free gives 10 credits a month. Standard costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Pro costs $200 a month (about {G(200)}), or $167 a month billed yearly (about {G(167)}). Checked {dlong(by["Emergent"]["checked"])}."),
        ("Is Emergent cheaper if I pay yearly?",f"Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked {dlong(by["Emergent"]["checked"])}.")]},
@@ -214,14 +222,14 @@ TOOL_EXTRA={"Google Antigravity":{
  "desc":f"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about {G(20)})/month. Checked {dlong(by['Windsurf']['checked'])}."},
  "Lovable":{
  "title":"Lovable free plan: daily credits and Pro price in £",
- "desc":f"Yes, Lovable has a free plan: 5 build credits a day (30 a month) plus 20 Cloud credits. Pro is $25 (about {G(25)}) a month. Checked {LOV_CHK}.",
- "lead":f"Yes, Lovable is free to start. The free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month. Pro costs $25 a month (about {G(25)}) billed monthly, or $250 a year.",
- "qa":[("How much is Lovable Pro in pounds?",f"Lovable Pro is $25 a month billed monthly, or $250 a year ($21 a month), per Lovable's docs. That's about {G(25)} a month at 1 USD = {FX['usd_gbp']} GBP ({dlong(FX['date'])}). Lovable's UK pricing page shows Pro at £22 a month, its own local price. Checked {LOV_CHK}."),
+ "desc":f"Yes, Lovable has a free plan: 5 build credits a day (30 a month) plus 20 Cloud credits. Pro is £22 a month on Lovable's UK pricing page. Checked {LOV_CHK}.",
+ "lead":f"Yes, Lovable is free to start. The free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month. Pro costs £22 a month on Lovable's UK pricing page, or £19 a month billed annually. In the US it is $25 a month, or $250 a year.",
+ "qa":[("How much is Lovable Pro in pounds?",f"Lovable Pro is £22 a month in the UK, or £19 a month billed annually, on Lovable's own pricing page. Lovable's docs list the US price as $25 a month, or $250 a year ($21 a month). Checked {LOV_CHK}."),
        ("What happens when Lovable's daily credits run out?",f"On the free plan, the 5 daily build credits reset every day at 00:00 UTC and don't roll over. Once you've used 30 in a calendar month, Lovable stops giving daily credits until the 1st of the next month. Checked {LOV_CHK}.")]},
  # Google AI Studio (hub #297): only facts already in data.json for this tool.
  "Google AI Studio":{
  "title":"Is Google AI Studio free? Free quota and AI Pro price in £",
- "desc":f"Yes. Google AI Studio's Build mode is free with a daily quota that resets daily. Google AI Pro (£18.99 a month in the UK) raises the limits. Checked {dlong(by['Google AI Studio']['checked'])}.",
+ "desc":f"Yes. Google AI Studio's Build mode is free with a quota that resets daily. Google AI Pro (£18.99 a month in the UK) raises the limits. Checked {dlong(by['Google AI Studio']['checked'])}.",
  "lead":"Yes, Google AI Studio is free to use. Build mode is free with a modest daily quota that resets every day, for web and Android apps. There is no separate AI Studio plan: Google AI Pro, at £18.99 a month in the UK, gives higher daily AI Studio quotas.",
  "qa":[("Is there a paid Google AI Studio plan?",f"No. There is no separate AI Studio plan. Google AI Pro gives higher daily AI Studio quotas, at £18.99 a month in the UK (Google's own UK price; $19.99 in the US). Checked {dlong(by['Google AI Studio']['checked'])}."),
        ("Does the Google AI Studio free quota reset?","Yes. Build mode's free quota resets daily.")]},
@@ -276,9 +284,9 @@ for t in T:
 <main><div class="box">
 {lead_html(X["lead"])+chr(10) if X.get("lead") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
 {f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
-<h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> (${U(t["paid_usd"])} US) · {E(t["paid_plan"])}</p>
+<h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> ({E(t["tool"])+"'s UK price; $"+U(t["paid_usd"])+" in the US" if own_uk(t) else "$"+U(t["paid_usd"])+" US"}) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}
-<p class="note">Last checked: {E(t["checked"])}. Converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices change often, so check before you pay.</p>
+<p class="note">Last checked: {E(t["checked"])}. {"The £ price is "+E(t["tool"])+"'s own UK price, not a conversion" if own_uk(t) else "Converted at 1 USD = "+str(FX["usd_gbp"])+" GBP ("+E(FX["date"])+")"}. Prices change often, so check before you pay.</p>
 <p><a href="{E(t["source"])}" target="_blank" rel="noopener">Official {E(t["tool"])} pricing page</a> · <a href="/">Compare all tools in the table</a></p>{aff}
 </div>
 {X.get("html","")}
@@ -357,7 +365,7 @@ cchk=make_cmp(CMP,CMP_SLUG,"Lovable vs Bolt vs Replit free plans compared",
     note_html='\n<p>Replit has closed its free Starter plan: to new builders in November 2026 and, per Replit Support on 4 Dec 2026, to existing accounts too. Eligible new builders get a 3-day Core trial instead.</p>')
 def code_cheapest(CT,cchk):
     t=min(CT,key=lambda t:t["paid_usd"])
-    return f'Of these, {t["tool"]} has the cheapest paid plan: {t["paid_plan"]} at ${U(t["paid_usd"])} (about £{t["paid_gbp"]:.2f}) a month. Checked {t["checked"]}.'
+    return f'Of these, {t["tool"]} has the cheapest paid plan: {t["paid_plan"]} at {pr(t)} a month. Checked {t["checked"]}.'
 code_chk=make_cmp(CODE,CODE_SLUG,"Free AI coding tools: Cursor, Windsurf, Copilot",
     "Free plans of 5 AI coding tools side by side (Cursor, Windsurf, GitHub Copilot, Kiro, Antigravity), with the cheapest paid plan in £ and $.",
     [("Which free AI coding tool is cheapest to upgrade?",code_cheapest)],
@@ -440,7 +448,7 @@ g_md=open("free-builder-guide.md").read()
 _PO={"Yes":0,"No":1,"Not stated":2,"No hosting":3}
 g_md=g_md.replace("{{PUBLISH_TABLE}}","| Tool | Publish free? | Details |\n|---|---|---|\n"+"\n".join(
     f'| **{t["tool"]}** | {t["publish"]["answer"]} | {t["publish"]["text"].replace("|","/")} |' for t in sorted((t for t in T if t.get("publish")),key=lambda t:(_PO.get(t["publish"]["answer"],9),t["tool"].lower())))); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-12-08"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+G_CHECKED="2026-12-15"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
 g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked "+dlong(G_CHECKED)+"."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,
@@ -507,6 +515,21 @@ nf=f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name=
 </body></html>
 """
 open("404.html","w").write(nf)
+# Article JSON-LD on every og:type=article page (Ahrefs "Article page missing Article schema", hub #327).
+# Built from each page's own og:title, og:url, description and article:modified_time, so it never disagrees with the page.
+import glob as _g
+for f in sorted(_g.glob("*/index.html")):
+    h=open(f).read()
+    if '<meta property="og:type" content="article">' not in h or '"@type": "Article"' in h: continue
+    g=lambda p: html.unescape(re.search(p,h).group(1))
+    art={"@context":"https://schema.org","@type":"Article","headline":g(r'<meta property="og:title" content="([^"]*)"'),
+         "description":g(r'<meta name="description" content="([^"]*)"'),"url":g(r'<meta property="og:url" content="([^"]*)"'),
+         "dateModified":g(r'<meta property="article:modified_time" content="([^"]*)"'),"inLanguage":"en-GB",
+         "author":{"@type":"Organization","name":"FreeTierWatch","url":SITE+"/"},
+         "publisher":{"@type":"Organization","name":"FreeTierWatch","url":SITE+"/"},
+         "mainEntityOfPage":g(r'<meta property="og:url" content="([^"]*)"'),"image":SITE+"/og.png"}
+    h=h.replace("</head>",'<script type="application/ld+json">'+json.dumps(art,ensure_ascii=False,indent=None).replace("</","<\\/")+"</script></head>",1)
+    open(f,"w").write(h)
 urls=[("/",checked),("/cheat-sheet/",checked),("/privacy/","2026-11-02"),(f"/{CMP_SLUG}/",cchk),(f"/{CODE_SLUG}/",code_chk),(f"/{FB_SLUG}/",fbchk),(f"/{GUIDE_SLUG}/",G_CHECKED)]+[(f"/{slug(t['tool'])}/",t["checked"]) for t in T]
 open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u,d in urls)+"</urlset>\n")
 print("\n".join(SITE+u for u,_ in urls))
@@ -548,12 +571,12 @@ if "--pdf" in sys.argv:
     yearly=[t["tool"] for t in T if t.get("billing")=="annual"]
     sheet=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>The Free Plan Cheat Sheet</title><style>
 @page{{size:A4;margin:10mm 11mm 10mm}}
-body{{font-family:Inter,"Inter Variable",sans-serif;color:#1f2933;font-size:7.7pt;line-height:1.22;margin:0}}
+body{{font-family:Inter,"Inter Variable",sans-serif;color:#1f2933;font-size:7.2pt;line-height:1.16;margin:0}}
 .kick{{color:#1f6f54;font-weight:700;letter-spacing:.12em;font-size:7.5pt}}h1{{font-size:16pt;margin:1px 0 2px}}h2{{font-size:11pt;margin:8px 0 3px}}
 .lead{{color:#52606d;font-size:8.6pt;margin:0 0 4px}}.chips span{{display:inline-block;background:#e6f2ec;color:#1f6f54;border-radius:9px;padding:2px 9px;margin:0 5px 0 0;font-weight:600;font-size:7.8pt}}
 table{{width:100%;border-collapse:collapse;margin-top:5px}}th{{text-align:left;font-size:6.6pt;letter-spacing:.08em;color:#52606d;border-bottom:2px solid #1f6f54;padding:3px 4px}}
-td{{padding:1.8px 4px;border-bottom:1px solid #e4e7eb;vertical-align:top}}tr{{break-inside:avoid}}.grp td{{background:#f0f4f8;font-weight:700;font-size:8pt}}
-.tool{{font-weight:700;white-space:nowrap}}.usd{{color:#7b8794}}.sub{{color:#7b8794;font-size:6.8pt}}
+td{{padding:1.4px 4px;border-bottom:1px solid #e4e7eb;vertical-align:top}}tr{{break-inside:avoid}}.grp td{{background:#f0f4f8;font-weight:700;font-size:8pt}}
+.tool{{font-weight:700;white-space:nowrap}}.usd{{color:#7b8794}}.sub{{color:#7b8794;font-size:6.5pt}}
 .pub{{font-weight:700;border-radius:7px;padding:1px 6px;font-size:7.6pt;white-space:nowrap}}.yes{{background:#e3f6ea;color:#1b7a43}}.no{{background:#fde8e8;color:#b42318}}.na{{background:#eef0f2;color:#52606d}}
 .note{{color:#7b8794;font-size:7.4pt;margin-top:6px}}ul{{margin:4px 0;padding-left:16px}}li{{margin:2px 0}}
 .warn{{border:1px solid #e8a87c;background:#fff6ef;border-radius:7px;padding:5px 9px;margin:7px 0}}.warn b{{color:#b54708}}

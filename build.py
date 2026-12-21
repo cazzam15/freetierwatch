@@ -193,7 +193,10 @@ css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page (check date from data.json).
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
 TOOL_EXTRA={"Google Antigravity":{
- "title":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
+ # Title retitled 21 Dec 2026 (hub #339); the H1 keeps the old wording on purpose.
+ "title":"Google Antigravity pricing: free tier limits, Pro £18.99 a month",
+ "h1":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
+ "lead_h2":"Google Antigravity pricing and free tier limits",
  "desc":"Google Antigravity is free on the Individual plan. More quota costs £18.99 a month (Google AI Pro) or from £79.99 (Ultra). UK prices checked "+dlong(by["Google Antigravity"]["checked"])+".",
  "lead":"Yes, Google Antigravity is free. The Individual plan costs £0 and includes the app, CLI, IDE extensions and Python SDK, with a weekly agent quota and one model, Gemini 4 Hydrogen. For more quota and models you pay for a Google AI plan: Pro is £18.99 a month in the UK and Ultra starts at £79.99.",
  "html":(f'<section class="box"><h2>Antigravity plans</h2>'
@@ -280,9 +283,9 @@ for t in T:
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{s}/">{amod(t["checked"])}{OG}
 <script type="application/ld+json">{json.dumps(pl,ensure_ascii=False)}</script>{jsonld(faqld(tqa))}{jsonld(crumbs)}
 {css}</head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
+<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(X.get("h1") or title)}</h1></header>
 <main><div class="box">
-{lead_html(X["lead"])+chr(10) if X.get("lead") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
+{lead_html(X["lead"])+chr(10) if X.get("lead") else ""}{"<h2>"+E(X["lead_h2"])+"</h2>"+chr(10) if X.get("lead_h2") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
 {f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
 <h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> ({E(t["tool"])+"'s UK price; $"+U(t["paid_usd"])+" in the US" if own_uk(t) else "$"+U(t["paid_usd"])+" US"}) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}

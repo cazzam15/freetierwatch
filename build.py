@@ -21,7 +21,7 @@ CS_PDF="/downloads/free-plan-cheat-sheet.pdf"  # the cheat sheet; /cheatsheet.pd
 # downloads/cheat-sheet.json is written by `python3 build.py --pdf` and describes the PDF that's live.
 CS_META=json.load(open("downloads/cheat-sheet.json")) if os.path.exists("downloads/cheat-sheet.json") else {"edition":"2026-11-16","tools":18,"pages":2,"checked_from":"2026-11-16","checked_to":"2026-11-16","since":"2026-11-16"}
 NEWS_P=f'<p>One short email every Monday when a free plan or price changes, plus a {CS_META["pages"]}-page PDF of what {CS_META["tools"]} AI app builders give you free. Unsubscribe any time.</p>'
-DL='<p class="note">After you subscribe, pick up the PDF on the <a href="/cheat-sheet/">cheat sheet page</a>.</p>'
+DL='<p class="note">The PDF link comes in your welcome email. <a href="/cheat-sheet/">See what\'s in it</a>.</p>'
 def signup(head="Get the free plan cheat sheet and weekly changes"):
     return f'<!--signup--><section class="box signup" id="signup"><h2>{E(head)}</h2>{NEWS_P}\n<div class="form">{BEEHIIV}</div>\n{DL}</section><!--/signup-->'
 SIGNUP=signup()
@@ -337,7 +337,7 @@ cs=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name=
 </div>
 <section class="box signup" id="signup"><h2>Get the cheat sheet and weekly changes</h2>{NEWS_P}
 <div class="form">{BEEHIIV}</div>
-<p><a href="{CS_PDF}">Already subscribed? Download the cheat sheet (PDF)</a></p>
+<p class="note">The PDF link comes in your welcome email. Check your spam folder if you can't see it.</p>
 <p class="note">Prices change often, so check the official pricing page before you pay.</p>
 {SLACK_P}</section>
 <div class="box"><p><img src="/cheat-sheet/page-1.png" alt="Page 1 of the Free Plan Cheat Sheet" width="{CS_IMG_W}" height="{CS_IMG_H}" loading="lazy" style="max-width:100%;height:auto;border:1px solid #ddd"></p></div></main>

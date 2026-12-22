@@ -1,8 +1,8 @@
 {
- "edition": "2026-12-15",
- "since": "2026-12-08",
- "tools": 25,
+ "edition": "2026-12-22",
+ "since": "2026-12-15",
+ "tools": 27,
  "pages": 2,
- "checked_from": "2026-12-15",
- "checked_to": "2026-12-15"
+ "checked_from": "2026-12-22",
+ "checked_to": "2026-12-22"
 }

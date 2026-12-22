@@ -90,10 +90,10 @@ WEEK_BOX=(f'<!--week--><section class="box"><h2>What changed this week</h2><p cl
 def dlong(d):
     import datetime; x=datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
 # £ text for a US$ amount at the current rate in data.json, e.g. G(20) -> "£15.39" (so an FX update never leaves stale £ figures)
-def G(usd): return f"£{usd*FX['usd_gbp']:,.2f}"
+def G(usd): return f"£{usd*FX['usd_gbp']+1e-9:,.2f}"  # the tiny add makes exact half pennies round up, matching paid_gbp
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
 # Hand-written FAQ answers that replace the generated "Is X free?" answer (used on every page that shows it).
-# Replit: Starter closed to new builders (docs.replit.com, Nov 2026) and to existing accounts per Replit Support on r/replit (4 Dec 2026); docs.replit.com still lags (checked 4 Dec 2026).
+# Replit: Starter closed to new builders (docs.replit.com, Nov 2026) and to existing accounts per Replit Support on r/replit (4 Dec 2026); docs.replit.com still describes Starter for existing users, without the free published app or Lite build (checked 22 Dec 2026).
 FAQ_OVERRIDE={"Replit":"No, not any more. Replit Support said on 4 Dec 2026 that the Starter plan is no longer available for existing accounts, and the 3-day Core trial is the only way in for eligible new builders. Replit also said personal projects on accounts without a paid subscription are scheduled for deletion under its retention policy (no date given); you can still view files read-only and export them (Settings > Workspace overview > Export Apps; the emailed link expires after 7 days). Replit's own docs have not caught up yet. Checked "+by["Replit"]["checked"]+"."}
 # Lovable (hub #297): free-plan facts from docs.lovable.dev/introduction/subscription-plans and the lovable.dev/pricing FAQ.
 LOV_CHK=dlong(by["Lovable"]["checked"])
@@ -193,29 +193,32 @@ css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page (check date from data.json).
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
 TOOL_EXTRA={"Google Antigravity":{
- "title":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
+ # Title retitled 21 Dec 2026 (hub #339); the H1 keeps the old wording on purpose.
+ "title":"Google Antigravity pricing: free tier limits, Pro £18.99 a month",
+ "h1":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
+ "lead_h2":"Google Antigravity pricing and free tier limits",
  "desc":"Google Antigravity is free on the Individual plan. More quota costs £18.99 a month (Google AI Pro) or from £79.99 (Ultra). UK prices checked "+dlong(by["Google Antigravity"]["checked"])+".",
- "lead":"Yes, Google Antigravity is free. The Individual plan costs £0 and includes the app, CLI, IDE extensions and Python SDK, with a weekly agent quota and one model, Gemini 4 Hydrogen. For more quota and models you pay for a Google AI plan: Pro is £18.99 a month in the UK and Ultra starts at £79.99.",
+ "lead":"Yes, Google Antigravity is free. The Individual plan costs £0 and includes the app, CLI, IDE extensions and Python SDK, with a weekly agent quota and two models, Gemini Helium and Gemini Hydrogen. For more quota and models you pay for a Google AI plan: Pro is £18.99 a month in the UK and Ultra starts at £79.99.",
  "html":(f'<section class="box"><h2>Antigravity plans</h2>'
   '<style>.nosort th{cursor:auto}.nosort th:after{content:none}</style>'+WRAP+'<table class="nosort"><thead><tr><th>Plan</th><th>UK price</th><th>What you get in Antigravity</th></tr></thead><tbody>'
-  '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI, IDE extensions and Python SDK; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini 4 Hydrogen only (the other four models were removed on 30 Nov 2026)</td></tr>'
-  '<tr><td>Google AI Pro</td><td>£18.99/month</td><td>Generous agent quota refreshed every 5 hours and higher weekly limits; /boost deep reasoning, multi-agent teamwork, Remote Control; Gemini 4 models and Claude Sonnet/Opus 5.5; optional AI credit overages</td></tr>'
-  '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; flagship Gemini 4 Neon and Gemini 4 Carbon; full access to third-party partner models and AI credit overages</td></tr>'
+  '<tr><td>Individual (free)</td><td>£0</td><td>App, CLI, IDE extensions and Python SDK; parallel background agents, subagents, browser use and scheduled tasks; baseline agent quota refreshed weekly; Gemini Helium and Gemini Hydrogen (Gemini 4 Hydrogen only on 15 Dec; the other four models were removed on 30 Nov 2026)</td></tr>'
+  '<tr><td>Google AI Pro</td><td>£18.99/month</td><td>Generous agent quota refreshed every 5 hours and higher weekly limits; /boost deep reasoning, multi-agent teamwork, Remote Control; Gemini Neon, Gemini Carbon, Gemini Helium and Gemini Hydrogen, and Claude Sonnet/Opus 5.5; optional AI credit overages</td></tr>'
+  '<tr><td>Google AI Ultra</td><td>from £79.99/month (Ultra 20x £189.99)</td><td>Highest agent quota refreshed every 5 hours; flagship Gemini Neon and Gemini Carbon; full access to third-party partner models and AI credit overages</td></tr>'
   '</tbody></table></div>'
   f'<p class="note">Sources: <a href="{AG_SRC}" target="_blank" rel="noopener">Antigravity pricing</a> (what each plan includes) and <a href="{GOO_UK}" target="_blank" rel="noopener">Google AI plans (UK)</a> (UK prices). Checked '+dlong(by["Google Antigravity"]["checked"])+'.</p>'
   '<p>There is no separate Antigravity subscription. The free Individual plan is the starting point, and higher limits come with a Google AI plan: Google AI Pro at £18.99/month or Google AI Ultra from £79.99/month in the UK. Google\'s pricing page says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can\'t use them; work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.</p>'
   f'<p><a href="/{CODE_SLUG}/">Compare free AI coding tools</a> · <a href="/{FB_SLUG}/">Firebase Studio is closing: free alternatives</a></p></section>'),
  "qa":[("How much does Google Antigravity cost?","£0 on the free Individual plan. For higher limits and more models you need a Google AI plan: Google AI Pro at £18.99 a month, or Google AI Ultra at £79.99 (5x) or £189.99 (20x) a month. These are Google's own UK prices, checked "+dlong(by["Google Antigravity"]["checked"])+". In the US, Pro is $19.99 a month."),
-       ("What changed on the free plan on 30 November 2026?","Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan. Checked again on "+dlong(by["Google Antigravity"]["checked"])+", the free plan still lists one model, Gemini 4 Hydrogen. Higher limits come with Google AI Pro (£18.99 a month in the UK)."),
+       ("What changed on the free plan on 30 November 2026?","Google removed Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b from the free Individual plan. Checked again on "+dlong(by["Google Antigravity"]["checked"])+", the free plan lists two models, Gemini Helium and Gemini Hydrogen. Higher limits come with Google AI Pro (£18.99 a month in the UK)."),
        ("Is there a separate Antigravity subscription?","No. Higher Antigravity limits come with a Google AI plan: Google AI Pro (£18.99/month in the UK) or Google AI Ultra (from £79.99/month in the UK)."),
        ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]},
  # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
- # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing, checked 30 Nov 2026.
+ # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing and help.emergent.sh, checked 22 Dec 2026.
  "Emergent":{
  "title":"Is Emergent free? Free credits, publishing and price in £",
- "desc":f"Yes, Emergent has a free plan with 10 credits a month, but a live app takes at least 50 credits. Standard is $20 (about {G(20)}) a month. Checked {dlong(by['Emergent']['checked'])}.",
- "lead":f"Yes, Emergent is free to start: you get 10 credits a month. The cheapest paid plan, Standard, costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
- "qa":[("How much does Emergent cost?",f"Free gives 10 credits a month. Standard costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Pro costs $200 a month (about {G(200)}), or $167 a month billed yearly (about {G(167)}). Checked {dlong(by["Emergent"]["checked"])}."),
+ "desc":f"Yes, Emergent has a free plan with 10 credits on your first day, but a live app takes at least 50 credits. Standard is $20 (about {G(20)}) a month.",
+ "lead":f"Yes, Emergent is free to start: you get 10 credits on your first day. The cheapest paid plan, Standard, costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
+ "qa":[("How much does Emergent cost?",f"Free gives 10 credits on your first day. Standard costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Pro costs $200 a month (about {G(200)}), or $167 a month billed yearly (about {G(167)}). Checked {dlong(by["Emergent"]["checked"])}."),
        ("Is Emergent cheaper if I pay yearly?",f"Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked {dlong(by["Emergent"]["checked"])}.")]},
  "Windsurf":{
  "title":f"Windsurf (now Devin Desktop) free plan & price in £ ({month(by['Windsurf']['checked'])})",
@@ -226,6 +229,13 @@ TOOL_EXTRA={"Google Antigravity":{
  "lead":f"Yes, Lovable is free to start. The free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month. Pro costs £22 a month on Lovable's UK pricing page, or £19 a month billed annually. In the US it is $25 a month, or $250 a year.",
  "qa":[("How much is Lovable Pro in pounds?",f"Lovable Pro is £22 a month in the UK, or £19 a month billed annually, on Lovable's own pricing page. Lovable's docs list the US price as $25 a month, or $250 a year ($21 a month). Checked {LOV_CHK}."),
        ("What happens when Lovable's daily credits run out?",f"On the free plan, the 5 daily build credits reset every day at 00:00 UTC and don't roll over. Once you've used 30 in a calendar month, Lovable stops giving daily credits until the 1st of the next month. Checked {LOV_CHK}.")]},
+ # Framer and Bubble (hub #350): answer-first titles; only facts already in data.json.
+ "Framer":{
+ "title":"Is Framer free? Free plan limits and Basic price in £",
+ "desc":f"Yes, Framer has a free plan: 500 AI credits to try, a free Framer domain, 5 GB bandwidth; non-commercial use. Basic is $10 (about {G(10)}) a month billed yearly."},
+ "Bubble":{
+ "title":"Is Bubble free? Free plan limits, live apps and price in £",
+ "desc":f"Yes, Bubble has a free plan with 500 AI credits a month, but it is a development version only: a live app needs Starter, $39 (about {G(39)}) a month."},
  # Google AI Studio (hub #297): only facts already in data.json for this tool.
  "Google AI Studio":{
  "title":"Is Google AI Studio free? Free quota and AI Pro price in £",
@@ -280,9 +290,9 @@ for t in T:
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{s}/">{amod(t["checked"])}{OG}
 <script type="application/ld+json">{json.dumps(pl,ensure_ascii=False)}</script>{jsonld(faqld(tqa))}{jsonld(crumbs)}
 {css}</head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(title)}</h1></header>
+<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(X.get("h1") or title)}</h1></header>
 <main><div class="box">
-{lead_html(X["lead"])+chr(10) if X.get("lead") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
+{lead_html(X["lead"])+chr(10) if X.get("lead") else ""}{"<h2>"+E(X["lead_h2"])+"</h2>"+chr(10) if X.get("lead_h2") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
 {f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
 <h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> ({E(t["tool"])+"'s UK price; $"+U(t["paid_usd"])+" in the US" if own_uk(t) else "$"+U(t["paid_usd"])+" US"}) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}
@@ -448,7 +458,7 @@ g_md=open("free-builder-guide.md").read()
 _PO={"Yes":0,"No":1,"Not stated":2,"No hosting":3}
 g_md=g_md.replace("{{PUBLISH_TABLE}}","| Tool | Publish free? | Details |\n|---|---|---|\n"+"\n".join(
     f'| **{t["tool"]}** | {t["publish"]["answer"]} | {t["publish"]["text"].replace("|","/")} |' for t in sorted((t for t in T if t.get("publish")),key=lambda t:(_PO.get(t["publish"]["answer"],9),t["tool"].lower())))); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-12-15"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+G_CHECKED="2026-12-22"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
 g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked "+dlong(G_CHECKED)+"."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,
@@ -553,12 +563,19 @@ if "--pdf" in sys.argv:
             ("AI coding apps and assistants",[t for t in T if t["tool"] in CODE])]
     lo,hi=min(t["checked"] for t in T),max(t["checked"] for t in T)
     PUBCLS={"Yes":"yes","No":"no"}
+    # Shorter free-plan text for the PDF only, so the main table fits page 1. Same facts as data.json: update both together.
+    PDF_FREE={"Google Antigravity":"App, mobile, CLI, IDE extensions and Python SDK; weekly agent quota; Gemini Helium and Gemini Hydrogen",
+              "Mudbase Studio":"300 credits/month (no rollover); one-click hosting, 1 GB bandwidth/month; source download; badge",
+              "Macaly":"1M credits/month; 1 published project on a Macaly domain; 1 GB traffic; no card",
+              "Zite":"50 credits/month, 10 AI messages/day; unlimited apps and users; 5,000 database records",
+              "GenVibe":"20 credits to start (one-off), no card; web and mobile apps; hosting on a genvibe.app address",
+              "Taskade Genesis":"Deploy 3 AI apps, 1 AI agent, 10 automation runs/month; no monthly AI credits (you earn them)"}
     def pub_cell(t):
         P=t.get("publish"); return f'<span class="pub {PUBCLS.get(P["answer"],"na")}">{E(P["answer"])}</span>' if P else ""
     def paid_cell(t):
         return f'<b>£{t["paid_gbp"]:.2f}</b> <span class="usd">${U(t["paid_usd"])}</span><div class="sub">{E(t["paid_plan"])}</div>'
     rows_html="".join(f'<tr class="grp"><td colspan="4">{E(g)}</td></tr>'+"".join(
-        f'<tr><td class="tool">{E(t["tool"])}</td><td>{E(FREE_SHORT.get(t["tool"],free_txt(t)))}</td><td>{pub_cell(t)}</td><td>{paid_cell(t)}</td></tr>'
+        f'<tr><td class="tool">{E(t["tool"])}</td><td>{E(PDF_FREE.get(t["tool"]) or FREE_SHORT.get(t["tool"],free_txt(t)))}</td><td>{pub_cell(t)}</td><td>{paid_cell(t)}</td></tr>'
         for t in sorted(ts,key=lambda t:t["tool"].lower())) for g,ts in groups)
     pubs=[t for t in T if t.get("publish") and t["publish"]["answer"]!="No hosting"]
     order={"Yes":0,"No":1,"Not stated":2}

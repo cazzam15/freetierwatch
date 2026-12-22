@@ -188,7 +188,7 @@ h=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name='
 <aside class="box"><p class="note">Sponsored</p><p><a href="https://clutvi.com" target="_blank" rel="sponsored nofollow noopener"><strong>Clutvi</strong></a>: score your TikTok or Reels idea out of 100 before you film, then get a ready-to-post caption.</p></aside>
 <section id="changelog"><h2>Changelog</h2><details><summary>Show all {len(LOG)} entries, newest first</summary>{log_ul(LOG)}</details></section>
 {faqhtml}
-<section><h2>About</h2><p>FreeTierWatch is an independent site run by Caroline (<a href="https://x.com/CaroBuildsUK">@CaroBuildsUK</a>), a non-developer learning to build with AI in the UK. It isn't affiliated with any of the tools listed. Some links may be affiliate links: if you sign up through one, I may earn a commission at no extra cost to you. That never changes what's in the table. Prices change often, so check the official page (linked in each row) before you pay. Spotted something out of date? Tell me on X.</p></section>
+<section><h2>About</h2><p>FreeTierWatch is an independent site run by Caroline (<a href="https://x.com/CaroBuildsUK">@CaroBuildsUK</a>), a non-developer learning to build with AI in the UK. It isn't affiliated with any of the tools listed. Some links may be affiliate links: if you sign up through one, I may earn a commission at no extra cost to you. That never changes what's in the table. I use AI tools to help research and write this site, and I check every row before it's published. Prices change often, so check the official page (linked in each row) before you pay. Spotted something out of date? Tell me on X.</p></section>
 {SLACK_BOX}</main>
 <footer class="note">Know a tool we're missing? <a href="https://github.com/cazzam15/freetierwatch/issues/new?title=Suggest+a+tool:+&amp;body=Tool+name:%0AWebsite:%0AFree+plan+details:%0A" target="_blank" rel="noopener">Suggest it</a> (free GitHub account) or <a href="mailto:hello@freetierwatch.co.uk?subject=FreeTierWatch%20tool%20suggestion">email me</a>.<br>{SLACK_SPAN}<br>Made by Caro at <a href="https://www.instagram.com/ainofluff/" target="_blank" rel="noopener">Ainofluff</a><br>© 2026 FreeTierWatch · <a href="/privacy/">Privacy</a></footer>
 {LIST_JS}<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "f608d8c7c07c493081b69d69a6787c76"}}'></script><!-- End Cloudflare Web Analytics -->
@@ -289,8 +289,9 @@ for t in T:
            '<section class="box"><h2>Other free plans to compare</h2><ul>'
            +"".join(f'<li><a href="/{slug(o["tool"])}/">{E(o["tool"])} free plan</a></li>' for o in others(t))+f'</ul>{cmp}</section>')
     # affiliate link (only tools with aff_url), with a disclosure on the same page
-    aff=(f'\n<p><a href="{E(t["aff_url"])}" rel="sponsored nofollow noopener" target="_blank"><strong>Try {E(t["tool"])}</strong></a></p>'
-         f'<p class="note">Affiliate link: if you sign up through it, FreeTierWatch may earn a commission at no extra cost to you. That never changes what\'s on this page.</p>') if t.get("aff_url") else ""
+    # The disclosure goes before the link (Base44 affiliate terms 4.8, hub #338)
+    aff=(f'\n<p class="note">Affiliate link: if you sign up through it, FreeTierWatch may earn a commission at no extra cost to you. That never changes what\'s on this page.</p>'
+         f'<p><a href="{E(t["aff_url"])}" rel="sponsored nofollow noopener" target="_blank"><strong>Try {E(t["tool"])}</strong></a></p>') if t.get("aff_url") else ""
     page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}/{s}/">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{s}/">{amod(t["checked"])}{OG}
@@ -560,6 +561,8 @@ def label_cells(m):
     return re.sub(r"<tr>.*?</tr>",tr,m.group(0),flags=re.S)
 for f in sorted(_g.glob("*/index.html"))+["index.html","404.html"]:
     h=open(f).read().replace("<body>","<body>\n"+BAR,1)
+    # AI-content note in every footer (hub #338)
+    h=h.replace("© 2026 FreeTierWatch","Researched and written with help from AI tools. Caroline checks every row before it's published.<br>© 2026 FreeTierWatch",1)
     h=re.sub(r'<table class="nosort">.*?</table>',label_cells,h,flags=re.S)
     open(f,"w").write(h)
 urls=[("/",checked),("/cheat-sheet/",checked),("/privacy/","2026-11-02"),(f"/{CMP_SLUG}/",cchk),(f"/{CODE_SLUG}/",code_chk),(f"/{FB_SLUG}/",fbchk),(f"/{GUIDE_SLUG}/",G_CHECKED)]+[(f"/{slug(t['tool'])}/",t["checked"]) for t in T]

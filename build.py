@@ -15,21 +15,21 @@ SLACK_P=f'<!--slack--><p class="slack"><a href="{SLACK_URL}" target="_blank" rel
 SLACK_SPAN=f'<!--slack--><span class="slack"><a href="{SLACK_URL}" target="_blank" rel="noopener">{SLACK_TEXT}</a></span><!--/slack-->'
 BEEHIIV='<script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="9023118a-54b2-4146-827a-5ed26d0013e0"></script>'
 # Newsletter signup copy (one wording everywhere). SIGNUP = compact box after the main table/summary;
-# NEWS_BOX = the Newsletter section near the footer (adds the Slack link). DL = the download link under the form.
+# NEWS_BOX = the same box plus the Slack link (guide page). DL = the line under the form.
 GUIDE_SLUG="free-builder-guide"
 CS_PDF="/downloads/free-plan-cheat-sheet.pdf"  # the cheat sheet; /cheatsheet.pdf holds the same bytes for old links
 # downloads/cheat-sheet.json is written by `python3 build.py --pdf` and describes the PDF that's live.
 CS_META=json.load(open("downloads/cheat-sheet.json")) if os.path.exists("downloads/cheat-sheet.json") else {"edition":"2026-11-16","tools":18,"pages":2,"checked_from":"2026-11-16","checked_to":"2026-11-16","since":"2026-11-16"}
-NEWS_TOP=f'<h2>Get the free plan cheat sheet + weekly free-plan changes</h2><p>A {CS_META["pages"]}-page PDF of what {CS_META["tools"]} AI app builders give you free, plus one short email every Monday when a free plan or price changes. Free, unsubscribe any time.</p>'
-DL=f'<!--dl--><p class="note"><a href="{CS_PDF}">Already subscribed? Download the cheat sheet (PDF)</a></p><!--/dl-->'
-SIGNUP=f'<!--signup--><section class="box signup">{NEWS_TOP}\n{BEEHIIV}\n{DL}</section><!--/signup-->'
-def news_box(head=None): return f'<section class="box">{head or NEWS_TOP}\n{BEEHIIV}\n{DL}\n{SLACK_P}</section>'
-NEWS_BOX=news_box()
+NEWS_P=f'<p>One short email every Monday when a free plan or price changes, plus a {CS_META["pages"]}-page PDF of what {CS_META["tools"]} AI app builders give you free. Unsubscribe any time.</p>'
+DL='<p class="note">After you subscribe, pick up the PDF on the <a href="/cheat-sheet/">cheat sheet page</a>.</p>'
+def signup(head="Get the free plan cheat sheet and weekly changes"):
+    return f'<!--signup--><section class="box signup" id="signup"><h2>{E(head)}</h2>{NEWS_P}\n<div class="form">{BEEHIIV}</div>\n{DL}</section><!--/signup-->'
+SIGNUP=signup()
+NEWS_BOX=f'{SIGNUP}\n<section class="box">{SLACK_P}</section>'
 # Pages that already show SIGNUP near the top get only the Slack link at the bottom (hub #293: one sign-up form per page).
 SLACK_BOX=f'<!--slackbox--><section class="box">{SLACK_P}</section><!--/slackbox-->'
-# Sideways-scroll hint above wide tables; CSS in index.html shows it on narrow screens only (hub #293).
-HINT='<p class="note scrollhint">Swipe the table sideways to see prices and dates →</p>'
-WRAP=HINT+'<div class="wrap">'
+# Tables stack into cards on phones (site.css); the last pass below adds each cell's column name.
+WRAP='<div class="wrap">'
 # US$ price text: whole dollars as "25", others with 2 decimals ("17.50", "19.99")
 def U(x): return str(int(x)) if float(x).is_integer() else f"{x:.2f}"
 # £ for a tool's paid plan. Most tools: "$25 (about £19.44)", converted at the FX rate. Tools that publish their own
@@ -68,27 +68,33 @@ def pub_html(t,label=True):
     if not P: return ""
     lab="Publish free? " if label else ""
     return f'{lab}<strong>{E(P["answer"])}</strong>: {E(P["text"])} <a href="{E(P["source"])}" target="_blank" rel="noopener">source</a>'
+def ticket(x): a,b=f"{x:.2f}".split("."); return f'<span class="ticket">£{a}<small>.{b}</small></span>'
 def row(t):
     f='<span class="unclear">Unclear</span>' if t["free"]=="unclear" else E(t["free"])
-    n=f'<div class="note">{E(t["note"])}</div>' if t["note"] else ""
-    # aff_url (optional) = affiliate link; marked sponsored. The About section carries the disclosure.
-    link=f'<a href="{E(t["aff_url"])}" rel="sponsored nofollow noopener" target="_blank">' if t.get("aff_url") else f'<a href="{E(t["url"])}" rel="nofollow noopener" target="_blank">'
-    aff_label='<div class="note">Affiliate link</div>' if t.get("aff_url") else ""
-    sk=" ".join(f'data-{k}="{E(t[k])}"' for k in ("tool","free","paid_gbp","paid_usd","checked"))
-    return (f'<tr {sk}><td>{link}{E(t["tool"])}</a>{aff_label}'
-            f'<div class="note"><a href="/{slug(t["tool"])}/">{E(t["tool"])} free plan details</a></div></td>'
-            f'<td>{f}<div class="note">{pub_html(t)}</div>{n}</td><td>£{t["paid_gbp"]:.2f}<div class="note">{E(t["paid_plan"])}</div><div class="note"><strong>{E(billing_note(t))}</strong></div></td>'
-            f'<td>${U(t["paid_usd"])}</td><td>{E(t["checked"])}<div class="note"><a href="{E(t["source"])}" target="_blank" rel="noopener">source</a></div></td></tr>')
+    # aff_url (optional) = affiliate link; marked sponsored and labelled in the row. The About section carries the disclosure.
+    visit=(f'Affiliate link: <a href="{E(t["aff_url"])}" rel="sponsored nofollow noopener" target="_blank">visit {E(t["tool"])}</a>' if t.get("aff_url")
+           else f'<a href="{E(t["url"])}" rel="nofollow noopener" target="_blank">Visit {E(t["tool"])}</a>')
+    P=t.get("publish"); ans=P["answer"] if P else "Not stated"
+    pub=f'<span class="pub {({"Yes":"yes","No":"no"}).get(ans,"")}">{E(PUB_LABEL.get(ans,ans))}</span>'
+    more=(f'<p>{pub_html(t)}</p>' if P else "")+(f'<p>{E(t["note"])}</p>' if t["note"] else "")
+    return (f'<tr data-tool="{E(t["tool"])}" data-price="{t["paid_gbp"]}" data-pub="{E(ans)}" data-kind="{"code" if t["tool"] in CODE else "app"}">'
+            f'<td><a class="name" href="/{slug(t["tool"])}/">{E(t["tool"])}<span class="vh"> free plan details</span></a><div class="note">{visit}</div></td>'
+            f'<td><p>{f}</p>'+(f'<details><summary>Limits and details</summary>{more}</details>' if more else "")+'</td>'
+            f'<td>{pub}</td><td>{ticket(t["paid_gbp"])}<div class="note">a month (US${U(t["paid_usd"])})<br>{E(t["paid_plan"])}<br><strong>{E(billing_note(t))}</strong></div></td>'
+            f'<td class="note">Checked {dlong(t["checked"])} <a href="{E(t["source"])}" target="_blank" rel="noopener">Official prices</a></td></tr>')
+PUB_LABEL={"Yes":"Publish free","No":"Can't publish free","Not stated":"Publishing not stated","No hosting":"No hosting"}
+CODE=["Cursor","Windsurf","GitHub Copilot","Kiro","Google Antigravity"]
+def dlong(d):
+    import datetime; x=datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
 rows="".join(row(t) for t in sorted(T,key=lambda t:t["tool"].lower()))
 fxline=f'£ prices converted at 1 USD = {FX["usd_gbp"]} GBP (mid-market, {E(FX["date"])}, <a href="{E(FX["source"])}">source</a>), except where a tool publishes its own UK price. Prices exclude VAT unless stated.'
 LOG=sorted(D["changelog"],key=lambda c:c["date"],reverse=True)  # newest first; data.json keeps adding at the end
-def log_li(c): return f'<li><strong>{E(c["date"])}</strong> · {E(c["tool"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>'
+def log_li(c): return f'<li><strong>{E(c["tool"])}</strong>, {dlong(c["date"])}: {E(c["change"])} '+(f'<a href="{E(c["source"])}">source</a>' if c["source"] else "")+'</li>'
 import datetime
 _latest=datetime.date.fromisoformat(LOG[0]["date"]); WEEK=[c for c in LOG if (_latest-datetime.date.fromisoformat(c["date"])).days<7]
-WEEK_BOX=(f'<!--week--><section class="box"><h2>What changed this week</h2><p class="note">Changes logged in the 7 days to {E(LOG[0]["date"])}. '
-          f'<a href="#changelog">Full changelog</a></p><ul>'+"".join(log_li(c) for c in WEEK)+'</ul></section><!--/week-->')
-def dlong(d):
-    import datetime; x=datetime.date.fromisoformat(d); return f"{x.day} {x.strftime('%b %Y')}"
+def log_ul(L): return '<ul class="log">'+"".join(log_li(c) for c in L)+'</ul>'
+WEEK_BOX=(f'<section id="week"><h2>What changed this week</h2><p class="note">Logged in the 7 days to {dlong(LOG[0]["date"])}.</p>{log_ul(WEEK[:3])}'
+          +(f'<details><summary>Show {len(WEEK)-3} more</summary>{log_ul(WEEK[3:])}</details>' if len(WEEK)>3 else "")+'</section>')
 # £ text for a US$ amount at the current rate in data.json, e.g. G(20) -> "£15.39" (so an FX update never leaves stale £ figures)
 def G(usd): return f"£{usd*FX['usd_gbp']+1e-9:,.2f}"  # the tiny add makes exact half pennies round up, matching paid_gbp
 by={t["tool"]:t for t in T}; cheap=min(T,key=lambda t:t["paid_gbp"]); checked=max(t["checked"] for t in T)
@@ -147,48 +153,48 @@ ld=[{"@context":"https://schema.org","@type":"WebSite","name":"FreeTierWatch","u
 ldhtml="".join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>' for x in ld)
 OG=('<meta property="og:image" content="https://freetierwatch.co.uk/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetierwatch.co.uk/og.png">')
-SORT_JS='''<script>
-let k="tool",asc=true;const tb=document.querySelector("#t tbody");
-document.querySelectorAll("#t th").forEach(h=>h.onclick=()=>{asc=k==h.dataset.k?!asc:true;k=h.dataset.k;
-[...tb.rows].sort((a,b)=>{const x=a.dataset[k],y=b.dataset[k],n=k.startsWith("paid");return (n?x-y:x.localeCompare(y))*(asc?1:-1)}).forEach(r=>tb.appendChild(r))});
+LIST_JS='''<script>
+const tb=document.querySelector("#t tbody"),bs=[...document.querySelectorAll(".tools button")],n=document.querySelector("#count");
+bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute("aria-pressed",x==b));let c=0;[...tb.rows].forEach(r=>{const s=!b.dataset.k||r.dataset[b.dataset.k]==b.dataset.v;r.hidden=!s;c+=s});n.textContent=c+" tools shown"});
+document.querySelector("#sort").onchange=e=>[...tb.rows].sort((a,b)=>e.target.value=="price"?a.dataset.price-b.dataset.price:a.dataset.tool.localeCompare(b.dataset.tool)).forEach(r=>tb.appendChild(r));
 </script>'''
-# --- home
-h=open("index.html").read()
-def between(h,a,b,new):
-    i=h.index(a)+len(a); j=h.index(b,i); return h[:i]+new+h[j:]
-h=re.sub(r'<meta name="twitter:card" content="summary">','',h)
-h=re.sub(r'<!--og-->.*?<!--/og-->','',h,flags=re.S); h=re.sub(r'<!--ld-->.*?<!--/ld-->\n?','',h,flags=re.S)
-h=h.replace("<style>",f"<!--og-->{OG}<!--/og--><!--ld-->{ldhtml}<!--/ld-->\n<style>",1)
-h=between(h,"<tbody>","</tbody>",rows)
-# Slack link: refresh every marked spot (newsletter box uses <p>, footer uses <span>)
-h=re.sub(r'<!--slack--><p class="slack">.*?<!--/slack-->',lambda m:SLACK_P,h,flags=re.S)
-h=re.sub(r'<!--slack--><span class="slack">.*?<!--/slack-->',lambda m:SLACK_SPAN,h,flags=re.S)
-h=between(h,'<p class="note" id="fx">',"</p>",fxline)
-h=re.sub(r'<!--signup-->.*?<!--/signup-->\n?','',h,flags=re.S); h=re.sub(r'<!--cslink-->.*?<!--/cslink-->\n?','',h,flags=re.S)
-CS_LINK='<!--cslink--><p class="note"><a href="/cheat-sheet/"><strong>Free PDF: the Free Plan Cheat Sheet</strong></a></p><!--/cslink-->'
-h=h.replace('<p class="note" id="fx">'+fxline+'</p>\n','<p class="note" id="fx">'+fxline+'</p>\n'+CS_LINK+'\n'+SIGNUP+'\n',1)
-h=re.sub(r'<section class="box"><!--newshead-->.*?</section>',lambda m:SLACK_BOX,h,count=1,flags=re.S)
-h=re.sub(r'<!--slackbox-->.*?<!--/slackbox-->',lambda m:SLACK_BOX,h,count=1,flags=re.S)
-# scroll hint above the main table (once)
-h=re.sub(r'(<p class="note scrollhint">[^<]*</p>)?<div class="wrap"><table id="t">',lambda m:HINT+'<div class="wrap"><table id="t">',h,count=1)
-h=between(h,'<ul id="log">',"</ul>","".join(log_li(c) for c in LOG))
-h=h.replace('<section><h2>Changelog</h2>','<section id="changelog"><h2>Changelog</h2><p class="note">Newest first.</p>',1)
-h=re.sub(r'<p class="note">Newest first.</p>(<p class="note">Newest first.</p>)+','<p class="note">Newest first.</p>',h)
-h=re.sub(r'<!--week-->.*?<!--/week-->\n?','',h,flags=re.S)
-h=h.replace(CS_LINK+'\n',CS_LINK+'\n'+WEEK_BOX+'\n',1)
-# "Help me pick" link under the intro
-h=re.sub(r'<!--pick-->.*?<!--/pick-->','',h,flags=re.S)
-h=h.replace('Every row checked and dated.</p>','Every row checked and dated.</p><!--pick--><p class="pick"><a href="/free-builder-guide/"><strong>Help me pick a free builder →</strong></a></p><!--/pick-->',1)
-# Sort the rows the build wrote (no re-render from data.json, so build-only labels stay)
-h=re.sub(r'<script>\nlet D,k=.*?</script>',lambda m:SORT_JS,h,count=1,flags=re.S)
-h=re.sub(r'<section id="faq">.*?</section>\n?','',h,flags=re.S)
-h=h.replace('<section><h2>About</h2>',faqhtml+'\n<section><h2>About</h2>',1)
-h=h.replace('<a href="${esc(t.url)}" rel="nofollow noopener" target="_blank">${esc(t.tool)}</a></td>',
-            '<a href="${esc(t.url)}" rel="nofollow noopener" target="_blank">${esc(t.tool)}</a><div class="note"><a href="/${t.tool.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}/">${esc(t.tool)} free plan details</a></div></td>')
-h=re.sub(r'<!--promise-->.*?<!--/promise-->\n?','',h,flags=re.S); h=re.sub(r'\n?<!--dl-->.*?<!--/dl-->','',h,flags=re.S)
-h=h.replace(SIGNUP.replace('\n'+DL,''),SIGNUP,1)  # compact box (DL stripped above)
+# --- home (whole page from this template; styles live in site.css and are inlined into every page)
+css="<style>\n"+open("site.css").read()+"</style>"
+_wk=list(dict.fromkeys(c["tool"] for c in WEEK if c["tool"]!="FreeTierWatch"))
+_ny=sum((t.get("publish") or {}).get("answer")=="Yes" for t in T); _nc=sum(t["tool"] in CODE for t in T)
+h=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name='impact-site-verification' value='666c5b6d-a58e-47b1-9a79-c74ea564dafc'><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeTierWatch – AI app builder free plans & prices in £</title>
+<meta name="description" content="Independent, dated tracker of free plans and cheapest paid plans for AI app builders like Lovable, Bolt, v0, Replit and Cursor, with prices in GBP.">
+<link rel="canonical" href="https://freetierwatch.co.uk/">
+<meta property="og:title" content="FreeTierWatch – AI builder free plans in £"><meta property="og:description" content="What every AI app builder gives you free today, and what it costs in pounds. Checked and dated.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://freetierwatch.co.uk/">
+<!--og-->{OG}<!--/og--><!--ld-->{ldhtml}<!--/ld-->
+{css}</head><body>
+<div class="hero"><div class="hero-in"><div><h1>AI app builder free plans, and what they cost in £</h1>
+<p class="sub">See what {len(T)} AI app builders and coding tools give you for free today, and the cheapest paid plan in pounds. Every row checked and dated.</p>
+<p><a href="/{GUIDE_SLUG}/">Help me pick a free builder</a> or <a href="#compare">compare them all</a></p></div>
+{SIGNUP}</div></div>
+<main>
+<section class="full" id="compare"><h2>Compare {len(T)} free plans</h2>
+<p class="note">{"Updated this week: "+E(", ".join(_wk))+'. <a href="#week">See what changed</a>' if _wk else ""}</p>
+<div class="tools"><button aria-pressed="true">All {len(T)}</button><button aria-pressed="false" data-k="pub" data-v="Yes">Publish free ({_ny})</button><button aria-pressed="false" data-k="kind" data-v="app">App builders ({len(T)-_nc})</button><button aria-pressed="false" data-k="kind" data-v="code">Coding tools ({_nc})</button>
+<label>Sort by <select id="sort"><option value="tool">A to Z</option><option value="price">Cheapest paid plan</option></select></label></div>
+<p class="vh" id="count" role="status"></p>
+<table id="t"><thead><tr><th>Tool</th><th>Free plan</th><th>Publish free?</th><th>Cheapest paid plan</th><th>Checked</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="note" id="fx">{fxline}</p>
+<p><a class="jump" href="#signup">Email me when one of these changes</a></p></section>
+{WEEK_BOX}
+<p class="note">Know a tool we're missing? <a href="https://github.com/cazzam15/freetierwatch/issues/new?title=Suggest+a+tool:+&amp;body=Tool+name:%0AWebsite:%0AFree+plan+details:%0A" target="_blank" rel="noopener">Suggest it</a> (free GitHub account) or <a href="mailto:hello@freetierwatch.co.uk?subject=FreeTierWatch%20tool%20suggestion">email me</a>.</p>
+<aside class="box"><p class="note">Sponsored</p><p><a href="https://clutvi.com" target="_blank" rel="sponsored nofollow noopener"><strong>Clutvi</strong></a>: score your TikTok or Reels idea out of 100 before you film, then get a ready-to-post caption.</p></aside>
+<section id="changelog"><h2>Changelog</h2><details><summary>Show all {len(LOG)} entries, newest first</summary>{log_ul(LOG)}</details></section>
+{faqhtml}
+<section><h2>About</h2><p>FreeTierWatch is an independent site run by Caroline (<a href="https://x.com/CaroBuildsUK">@CaroBuildsUK</a>), a non-developer learning to build with AI in the UK. It isn't affiliated with any of the tools listed. Some links may be affiliate links: if you sign up through one, I may earn a commission at no extra cost to you. That never changes what's in the table. Prices change often, so check the official page (linked in each row) before you pay. Spotted something out of date? Tell me on X.</p></section>
+{SLACK_BOX}</main>
+<footer class="note">Know a tool we're missing? <a href="https://github.com/cazzam15/freetierwatch/issues/new?title=Suggest+a+tool:+&amp;body=Tool+name:%0AWebsite:%0AFree+plan+details:%0A" target="_blank" rel="noopener">Suggest it</a> (free GitHub account) or <a href="mailto:hello@freetierwatch.co.uk?subject=FreeTierWatch%20tool%20suggestion">email me</a>.<br>{SLACK_SPAN}<br>Made by Caro at <a href="https://www.instagram.com/ainofluff/" target="_blank" rel="noopener">Ainofluff</a><br>© 2026 FreeTierWatch · <a href="/privacy/">Privacy</a></footer>
+{LIST_JS}<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "f608d8c7c07c493081b69d69a6787c76"}}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
+'''
 open("index.html","w").write(h)
-css=re.search(r"<style>.*?</style>",h,re.S).group(0)
 # Optional extra content for single tool pages (title/desc override, extra HTML under the main box, extra FAQs).
 # Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page (check date from data.json).
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
@@ -290,17 +296,17 @@ for t in T:
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{s}/">{amod(t["checked"])}{OG}
 <script type="application/ld+json">{json.dumps(pl,ensure_ascii=False)}</script>{jsonld(faqld(tqa))}{jsonld(crumbs)}
 {css}</head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(X.get("h1") or title)}</h1></header>
+<header><p class="note"><a href="/">All AI app builder free plans</a></p><h1>{E(X.get("h1") or title)}</h1></header>
 <main><div class="box">
 {lead_html(X["lead"])+chr(10) if X.get("lead") else ""}{"<h2>"+E(X["lead_h2"])+"</h2>"+chr(10) if X.get("lead_h2") else ""}<h2>Free plan</h2><p>{'<span class="unclear">Unclear</span>: not shown on the pricing page when checked.' if t["free"]=="unclear" else E(t["free"])}</p>
 {f'<h2>Can I publish for free?</h2><p>{pub_html(t,False)} <span class="note">(checked {E(t["publish"]["checked"])})</span></p>' if t.get("publish") else ""}
-<h2>Cheapest paid plan</h2><p><strong>£{t["paid_gbp"]:.2f}/month</strong> ({E(t["tool"])+"'s UK price; $"+U(t["paid_usd"])+" in the US" if own_uk(t) else "$"+U(t["paid_usd"])+" US"}) · {E(t["paid_plan"])}</p>
+<h2>Cheapest paid plan</h2><p>{ticket(t["paid_gbp"])} <strong>a month</strong> ({E(t["tool"])+"'s UK price; $"+U(t["paid_usd"])+" in the US" if own_uk(t) else "$"+U(t["paid_usd"])+" US"}) · {E(t["paid_plan"])}</p>
 {f'<p class="note">{E(t["note"])}</p>' if t["note"] else ""}
 <p class="note">Last checked: {E(t["checked"])}. {"The £ price is "+E(t["tool"])+"'s own UK price, not a conversion" if own_uk(t) else "Converted at 1 USD = "+str(FX["usd_gbp"])+" GBP ("+E(FX["date"])+")"}. Prices change often, so check before you pay.</p>
 <p><a href="{E(t["source"])}" target="_blank" rel="noopener">Official {E(t["tool"])} pricing page</a> · <a href="/">Compare all tools in the table</a></p>{aff}
 </div>
 {X.get("html","")}
-{SIGNUP}
+{signup(f"Get told when {t['tool']}'s free plan changes")}
 {extra}
 {SLACK_BOX}</main>
 <footer class="note"><a href="/">FreeTierWatch</a> is independent and not affiliated with {E(t["tool"])}.<br>{SLACK_SPAN}<br>Made by Caro at <a href="https://www.instagram.com/ainofluff/" target="_blank" rel="noopener">Ainofluff</a><br>© 2026 FreeTierWatch · <a href="/privacy/">Privacy</a></footer>
@@ -323,15 +329,15 @@ cs=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name=
 <meta property="og:title" content="{E(cs_title)}"><meta property="og:description" content="{E(cs_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/cheat-sheet/">{amod(CS_META["edition"])}{OG}
 {jsonld(cs_pl)}
 {css}</head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(cs_title)}</h1></header>
+<header><p class="note"><a href="/">All AI app builder free plans</a></p><h1>{E(cs_title)}</h1></header>
 <main><div class="box">
 <p>A free {CS_META["pages"]}-page PDF covering {CS_META["tools"]} AI app builders and coding tools: each tool's free plan in one line, whether you can publish for free, and the cheapest paid plan in £.</p>
 <p>It also lists what changed since the last edition, the gotchas (branding, yearly billing, credits that don't compare) and Firebase Studio closing on 22 March 2027.</p>
 <p class="note">Checked {CS_CHECKED} against each tool's official pricing page. Every figure is also in our <a href="/">live table</a>, with sources linked there.</p>
 </div>
-<section class="box"><h2>Get the cheat sheet + weekly free-plan changes</h2>
-{BEEHIIV}
-<p><a href="{CS_PDF}"><strong>Subscribed? Download the cheat sheet (PDF)</strong></a></p>
+<section class="box signup" id="signup"><h2>Get the cheat sheet and weekly changes</h2>{NEWS_P}
+<div class="form">{BEEHIIV}</div>
+<p><a href="{CS_PDF}">Already subscribed? Download the cheat sheet (PDF)</a></p>
 <p class="note">Prices change often, so check the official pricing page before you pay.</p>
 {SLACK_P}</section>
 <div class="box"><p><img src="/cheat-sheet/page-1.png" alt="Page 1 of the Free Plan Cheat Sheet" width="{CS_IMG_W}" height="{CS_IMG_H}" loading="lazy" style="max-width:100%;height:auto;border:1px solid #ddd"></p></div></main>
@@ -357,7 +363,7 @@ def make_cmp(names,cslug,title_base,desc_base,extra_qa=(),h1_base=None,note_html
 <meta property="og:title" content="{E(c_title)}"><meta property="og:description" content="{E(c_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{cslug}/">{amod(cchk)}{OG}
 {jsonld(c_pl)}{jsonld(faqld(c_qa))}
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}</style></head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(c_h1)}</h1></header>
+<header><p class="note"><a href="/">All AI app builder free plans</a></p><h1>{E(c_h1)}</h1></header>
 <main><div class="box">
 {WRAP}<table class="nosort"><thead><tr><th>Tool</th><th>Free plan</th><th>Cheapest paid</th><th>Plan</th><th>Last checked</th></tr></thead><tbody>{c_rows}</tbody></table></div>{note_html}
 <p class="note">£ prices converted at 1 USD = {FX["usd_gbp"]} GBP ({E(FX["date"])}). Prices exclude VAT unless stated and change often, so check before you pay. <a href="/">Compare all tools in the table</a></p>
@@ -406,7 +412,7 @@ fb_page=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta 
 <meta property="og:title" content="{E(fb_title)}"><meta property="og:description" content="{E(fb_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{FB_SLUG}/">{amod(fbchk)}{OG}
 {jsonld(fb_pl)}{jsonld(faqld(fb_qa))}
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}</style></head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(fb_title)}</h1></header>
+<header><p class="note"><a href="/">All AI app builder free plans</a></p><h1>{E(fb_title)}</h1></header>
 <main><div class="box">
 <p>Google is closing Firebase Studio. It shuts on <strong>22 March 2027</strong>, and since 22 June 2026 nobody can sign up or create a new workspace. If you already have workspaces, you can keep working in them until the sunset date. Apps you already deployed to Firebase keep running, and Firestore, Authentication and App Hosting are not affected. Source: <a href="{FB_SRC}" target="_blank" rel="noopener">Google's Firebase Studio docs</a>.</p>
 <p>Google points people to Google AI Studio or Google Antigravity. Below are those two plus six other tools with a free plan, from our tracker.</p>
@@ -468,7 +474,7 @@ guide=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta na
 <meta property="og:title" content="{E(g_title)}"><meta property="og:description" content="{E(g_desc)}"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}/{GUIDE_SLUG}/">{amod(G_CHECKED)}{OG}
 {jsonld(g_pl)}
 {css}<style>.nosort th{{cursor:auto}}.nosort th:after{{content:none}}hr{{border:0;border-top:1px solid #ddd;margin:1.5rem 0}}</style></head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(g_title)}</h1></header>
+<header><p class="note"><a href="/">All AI app builder free plans</a></p><h1>{E(g_title)}</h1></header>
 <main><div class="box">
 {md_html(g_md)}
 </div>
@@ -502,7 +508,7 @@ pv_body=f"""<p class="note">Last updated 2 November 2026</p>
 pv=f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(pv_title)} | FreeTierWatch</title><meta name="description" content="{E(pv_desc)}"><link rel="canonical" href="{SITE}/privacy/">
 {css}</head><body>
-<header><p class="note"><a href="/">← All AI app builder free plans</a></p><h1>{E(pv_title)}</h1></header>
+<header><p class="note"><a href="/">All AI app builder free plans</a></p><h1>{E(pv_title)}</h1></header>
 <main><div class="box">
 {pv_body}
 </div></main>
@@ -539,6 +545,22 @@ for f in sorted(_g.glob("*/index.html")):
          "publisher":{"@type":"Organization","name":"FreeTierWatch","url":SITE+"/"},
          "mainEntityOfPage":g(r'<meta property="og:url" content="([^"]*)"'),"image":SITE+"/og.png"}
     h=h.replace("</head>",'<script type="application/ld+json">'+json.dumps(art,ensure_ascii=False,indent=None).replace("</","<\\/")+"</script></head>",1)
+    open(f,"w").write(h)
+# Last pass on every page: site bar at the top, and each table cell gets its column name for the phone layout.
+BAR=(f'<nav class="bar" aria-label="Main"><a class="mark" href="/">FreeTierWatch</a><a href="/{GUIDE_SLUG}/">Pick a builder</a><a class="xtra" href="/{CMP_SLUG}/">Lovable vs Bolt vs Replit</a>'
+     f'<a class="xtra" href="/{CODE_SLUG}/">Coding tools</a><a href="/cheat-sheet/">Cheat sheet</a></nav>')
+def label_cells(m):
+    ths=[re.sub(r"<[^>]+>","",x) for x in re.findall(r"<th[^>]*>(.*?)</th>",m.group(0),re.S)]
+    def tr(r):
+        n=iter(ths); next(n,None); first=[True]
+        def td(_):
+            if first[0]: first[0]=False; return "<td>"
+            return f'<td data-l="{next(n,"")}">'
+        return re.sub(r"<td>",td,r.group(0))
+    return re.sub(r"<tr>.*?</tr>",tr,m.group(0),flags=re.S)
+for f in sorted(_g.glob("*/index.html"))+["index.html","404.html"]:
+    h=open(f).read().replace("<body>","<body>\n"+BAR,1)
+    h=re.sub(r'<table class="nosort">.*?</table>',label_cells,h,flags=re.S)
     open(f,"w").write(h)
 urls=[("/",checked),("/cheat-sheet/",checked),("/privacy/","2026-11-02"),(f"/{CMP_SLUG}/",cchk),(f"/{CODE_SLUG}/",code_chk),(f"/{FB_SLUG}/",fbchk),(f"/{GUIDE_SLUG}/",G_CHECKED)]+[(f"/{slug(t['tool'])}/",t["checked"]) for t in T]
 open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u,d in urls)+"</urlset>\n")

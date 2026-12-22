@@ -10,3 +10,5 @@ Independent tracker of AI app builder free plans and prices in GBP. Edit `data.j
 - Replit: credits only, replit.com/refer
 
 Live at https://freetierwatch.co.uk/
+
+Styles live in `site.css` and the home page layout in `build.py`. Run `python3 build.py` after editing either; don't edit the `index.html` files by hand.

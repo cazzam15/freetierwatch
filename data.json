@@ -1,7 +1,7 @@
 {
  "fx": {
-  "usd_gbp": 0.7825,
-  "date": "2026-12-22",
+  "usd_gbp": 0.7828,
+  "date": "2026-12-29",
   "source": "https://open.er-api.com/v6/latest/USD"
  },
  "tools": [
@@ -14,7 +14,7 @@
    "paid_gbp": 22.0,
    "paid_plan": "Pro, monthly (Lovable's UK price £22)",
    "source": "https://lovable.dev/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Free allowance from the lovable.dev/pricing FAQ. Lovable's UK pricing page (lovable.dev/pricing) shows Pro at £22 a month, or £19 a month billed annually, and the £ figure here is that UK price, not a conversion. Lovable's docs list the US prices: $25 a month billed monthly, or $250 a year ($21 a month).",
    "publish": {
     "answer": "Yes",
@@ -29,10 +29,10 @@
    "url": "https://bolt.new",
    "free": "300K tokens/day, 1M tokens/month; up to 3 collaborators; Bolt branding",
    "paid_usd": 25,
-   "paid_gbp": 19.56,
+   "paid_gbp": 19.57,
    "paid_plan": "Pro, billed monthly",
    "source": "https://bolt.new/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "",
    "publish": {
     "answer": "Yes",
@@ -49,7 +49,7 @@
    "paid_gbp": 23.48,
    "paid_plan": "Plus, per user/month",
    "source": "https://v0.app/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Prices exclude VAT.",
    "publish": {
     "answer": "Yes",
@@ -63,11 +63,11 @@
    "url": "https://replit.com",
    "free": "No free plan now. Replit Support says the Starter plan is no longer available for existing accounts either (r/replit, 4 Dec 2026), and new builders get a 3-day Core trial if eligible. Replit's own docs still describe Starter for existing users, so check before relying on it.",
    "paid_usd": 20,
-   "paid_gbp": 15.65,
+   "paid_gbp": 15.66,
    "paid_plan": "Core, monthly ($18 billed annually)",
    "source": "https://replit.com/pricing",
-   "checked": "2026-12-22",
-   "note": "Replit Support (r/replit 'Starter Plan Changes FAQ', 4 Dec 2026): 'The Starter plan is no longer available for existing accounts across all regions' and 'Personal projects on accounts without a paid subscription are scheduled for deletion under our retention policy.' No date given. Docs.replit.com/billing/plans/starter-plan still describes Starter for existing users, but on 22 Dec it no longer mentions the 1 free published app or Lite build (checked 22 Dec). Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 22 Dec 2026).",
+   "checked": "2026-12-29",
+   "note": "Replit Support (r/replit 'Starter Plan Changes FAQ', 4 Dec 2026): 'The Starter plan is no longer available for existing accounts across all regions' and 'Personal projects on accounts without a paid subscription are scheduled for deletion under our retention policy.' No date given. Docs.replit.com/billing/plans/starter-plan still describes Starter for existing users, but on 22 Dec it no longer mentions the 1 free published app or Lite build (checked 29 Dec). Core is $20 a month, or $18 a month billed annually (replit.com/pricing, checked 29 Dec 2026).",
    "publish": {
     "answer": "No",
     "text": "No free plan now: Starter is closed to new builders and, per Replit Support (4 Dec 2026), to existing accounts too.",
@@ -83,7 +83,7 @@
    "paid_gbp": 12.52,
    "paid_plan": "Starter, billed annually",
    "source": "https://base44.com/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Starter is $16/mo billed annually; monthly price not shown (page says annual = 20% off, implying $20).",
    "aff_url": "https://base44.pxf.io/oNYZDo",
    "billing": "annual",
@@ -102,7 +102,7 @@
    "paid_gbp": 6.26,
    "paid_plan": "Plus (Grok models only)",
    "source": "https://grok.com/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Cursor is now sold as part of the X Subscription: cursor.com/pricing redirects to grok.com/pricing. Plus ($8/month) covers Grok Build's own models only (Grok 4.7, 4.6, 4.5 and Composer 2.5); Premium ($30/month) adds third-party models at API list price from prepaid credit. Older Cursor plans (Pro, Pro+, Ultra) are labelled legacy and keep working as they are.",
    "publish": {
     "answer": "No hosting",
@@ -116,10 +116,10 @@
    "url": "https://devin.ai/desktop",
    "free": "Light agent quota, unlimited Tab completions and inline edits",
    "paid_usd": 20,
-   "paid_gbp": 15.65,
+   "paid_gbp": 15.66,
    "paid_plan": "Pro, monthly",
    "source": "https://devin.ai/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Windsurf is now called Devin Desktop (renamed June 2026); windsurf.com now redirects to devin.ai/desktop and pricing is on devin.ai/pricing. Devin says existing plans and pricing stay the same.",
    "publish": {
     "answer": "No hosting",
@@ -136,7 +136,7 @@
    "paid_gbp": 7.83,
    "paid_plan": "Basic, per month (yearly billing)",
    "source": "https://www.framer.com/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Price shown with yearly billing selected. Free plan is for non-commercial use.",
    "billing": "annual",
    "publish": {
@@ -155,7 +155,7 @@
    "paid_gbp": 14.87,
    "paid_plan": "Basic, per month billed yearly ($25 billed monthly)",
    "source": "https://www.softr.io/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "$19/mo is the yearly-billing price ($228/year); Basic is $25 billed monthly (from the pricing page's own price data).",
    "billing": "annual",
    "publish": {
@@ -170,10 +170,10 @@
    "url": "https://www.glideapps.com",
    "free": "10 projects, limited credits, 2 team members",
    "paid_usd": 25,
-   "paid_gbp": 19.56,
+   "paid_gbp": 19.57,
    "paid_plan": "Basic (GlideOS), monthly, 100 credits",
    "source": "https://www.glideapps.com/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "GlideOS plans; Glide Classic has separate pricing.",
    "publish": {
     "answer": "No",
@@ -190,7 +190,7 @@
    "paid_gbp": 18.99,
    "paid_plan": "Google AI Pro, monthly (UK price £18.99)",
    "source": "https://one.google.com/intl/en_gb/about/google-ai-plans/",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "No separate AI Studio plan: Google AI Pro gives higher daily AI Studio quotas (£18.99 is Google's UK price, not converted; $19.99 in the US). Android apps built in AI Studio can be published to a Google Play testing track (Play developer account needed), and since 13 Oct 2026 Google Play lets you run personal AI Studio apps on your own phone without a developer account (rolling out to select markets, starting with the US).",
    "publish": {
     "answer": "Yes",
@@ -205,10 +205,10 @@
    "url": "https://emergent.sh",
    "free": "10 credits on your first day (one-off, not monthly), web and mobile apps",
    "paid_usd": 20,
-   "paid_gbp": 15.65,
+   "paid_gbp": 15.66,
    "paid_plan": "Standard, monthly ($17 billed annually), 100 credits",
    "source": "https://emergent.sh/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "The pricing page now lists the free plan as \"10 free credits\" (it said \"10 free monthly credits\" on 15 Dec), and Emergent's help centre says the Free tier gives \"10 credits on your first day\". Standard is $20/mo billed monthly or $17/mo billed yearly; extra credits can be bought. The pricing page shows a trial offer on Standard: $1 for 7 days, then $20 a month.",
    "publish": {
     "answer": "No",
@@ -222,10 +222,10 @@
    "url": "https://www.rocket.new",
    "free": "20 free credits, one-time (they never expire)",
    "paid_usd": 25,
-   "paid_gbp": 19.56,
+   "paid_gbp": 19.57,
    "paid_plan": "Pro, monthly, 100 credits/month",
    "source": "https://www.rocket.new/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Higher tier 'Rocket' is $50/month for 250 credits. The free allowance is a one-off pot, not a monthly refresh.",
    "publish": {
     "answer": "Not stated",
@@ -242,7 +242,7 @@
    "paid_gbp": 7.83,
    "paid_plan": "Pro, per month",
    "source": "https://github.com/features/copilot/plans",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Pro gives unlimited completions plus a monthly pool of GitHub AI Credits for chat and agents (1 credit = $0.01). Pro+ is $39/month.",
    "publish": {
     "answer": "No hosting",
@@ -256,10 +256,10 @@
    "url": "https://kiro.dev",
    "free": "50 credits/month, open-weight models, Claude Sonnet 4.5 and Claude Haiku 4.5 (with limits)",
    "paid_usd": 20,
-   "paid_gbp": 15.65,
+   "paid_gbp": 15.66,
    "paid_plan": "Pro, per user/month, 1,000 credits",
    "source": "https://kiro.dev/pricing/",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Kiro is an AI coding app (IDE) from AWS. First upgrade to Pro gives the rest of that month free plus 500 trial credits. Extra credits $0.04 each. Prices exclude VAT. Teams of 2 or more can pool credits: $20 per seat a month, 500 credits per seat.",
    "publish": {
     "answer": "No hosting",
@@ -276,7 +276,7 @@
    "paid_gbp": 18.99,
    "paid_plan": "Google AI Pro, monthly (UK price £18.99)",
    "source": "https://antigravity.google/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Google's agent-first coding app (app, CLI and IDE extensions, and now Antigravity Mobile). No separate Antigravity subscription: Google AI Pro gives a bigger agent quota refreshed every 5 hours, more Gemini models and Claude Sonnet/Opus 5.5, and optional AI credit overages (£18.99 is Google's UK price, not converted; $19.99 in the US). Google AI Ultra (from £79.99/month in the UK) gives the highest limits.",
    "gbp_native": true,
    "publish": {
@@ -291,10 +291,10 @@
    "url": "https://bubble.io",
    "free": "500 AI credits/month, 50K workload units/month, development version only (no live app)",
    "paid_usd": 39,
-   "paid_gbp": 30.52,
+   "paid_gbp": 30.53,
    "paid_plan": "Starter (web), monthly ($32 billed annually), 1,000 AI credits",
    "source": "https://bubble.io/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Free plan is for building and testing; you need Starter to launch a live app. AI credits refresh on the 1st of each month and don't roll over. Mobile and web+mobile plans cost more. The $39 monthly price is not shown on the pricing page (it lists $32 billed annually); kept from an earlier check.",
    "publish": {
     "answer": "No",
@@ -311,7 +311,7 @@
    "paid_gbp": 4.7,
    "paid_plan": "Starter, per month billed yearly ($72 a year), 10K AI credits/month",
    "source": "https://www.taskade.com/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Builds apps, AI agents and automations from a prompt, or you clone a ready-made app kit. Free apps stay live, but Free starts with no AI credits, so building from a prompt needs earned credits or a paid plan. Starter removes the Taskade watermark.",
    "billing": "annual",
    "publish": {
@@ -326,10 +326,10 @@
    "url": "https://www.weweb.io",
    "free": "1M AI tokens/month; build and go live on a WeWeb subdomain (WeWeb Cloud Free, 1,000 sessions per month); MCP Server 14-day trial",
    "paid_usd": 25,
-   "paid_gbp": 19.56,
+   "paid_gbp": 19.57,
    "paid_plan": "Essential, monthly ($20 billed annually), 10M AI tokens/month",
    "source": "https://www.weweb.io/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Visual drag-and-drop web app builder with a built-in AI assistant (WeWeb AI) that generates pages, logic and designs using your monthly AI tokens. Free apps go live on a WeWeb subdomain with 1,000 sessions per month (the pricing page said \"in total\" until at least 8 Dec 2026). Essential adds code export, GitHub sync and self-hosting; your own domain needs a paid WeWeb Cloud hosting plan, billed per app on top.",
    "publish": {
     "answer": "Yes",
@@ -343,10 +343,10 @@
    "url": "https://www.flutterflow.io",
    "free": "A free AI allowance; 2 projects; web deployment on up to 2 free subdomains (no custom domain or app store deployment)",
    "paid_usd": 39,
-   "paid_gbp": 30.52,
+   "paid_gbp": 30.53,
    "paid_plan": "Basic, monthly ($29/mo billed yearly)",
    "source": "https://www.flutterflow.io/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "Visual builder for mobile and web apps (built on Flutter) with one AI allowance shared between FlutterFlow and FlutterFlow Studio (the new name for its visual builder). FlutterFlow doesn't give the free AI allowance as a number. Basic adds unlimited projects, 1 free custom domain and one-click Apple and Google Play store deployment; pushing code to GitHub needs Pro ($80/month).",
    "publish": {
     "answer": "Yes",
@@ -360,10 +360,10 @@
    "url": "https://automo.build",
    "free": "40 credits/month, no card; unlimited projects; publish to the web with a Built with Automo badge; built-in backend; custom domains",
    "paid_usd": 17.5,
-   "paid_gbp": 13.69,
+   "paid_gbp": 13.7,
    "paid_plan": "Pro, per month, 200 credits/month",
    "source": "https://automo.build/pricing",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "AI app builder with a built-in backend (database, sign-in and storage). Unusually, the free plan lets you publish on your own custom domain, with a Built with Automo badge. Pro removes the badge and adds branches, a built-in QA agent and a choice of backend (managed Supabase, Convex or your own).",
    "publish": {
     "answer": "Yes",
@@ -375,18 +375,18 @@
   {
    "tool": "Pomela",
    "url": "https://pomela.app",
-   "free": "150 credits/month, no card needed",
+   "free": "150 credits/month, no card needed; your app stays online on the free plan",
    "paid_usd": 10,
    "paid_gbp": 7.83,
    "paid_plan": "Seed, monthly, 300 credits",
    "source": "https://pomela.app/pricing/",
-   "checked": "2026-12-22",
-   "note": "AI app builder for small businesses, in open beta. Describe an app in a sentence and get a hosted web app with its own address that installs on a phone from the browser. Free plan credits refresh monthly; paid plans are Seed $10 (300 credits), Sprout $24 (800), Bloom $49 (2,000) and Maxima $99 (5,000), and unused credits don't roll over. Pomela's pricing page doesn't list other free-plan limits, such as publishing or custom domains. Beta, so prices may change.",
+   "checked": "2026-12-29",
+   "note": "AI app builder for small businesses, in open beta. Describe an app in a sentence and get a hosted web app with its own address that installs on a phone from the browser. Free plan credits refresh monthly; paid plans are Seed $10 (300 credits), Sprout $24 (800), Bloom $49 (2,000) and Maxima $99 (5,000), and unused credits don't roll over. Pomela's pricing page says your app stays online on the free plan too, and building your first app can take all of the month's free credits. Your own domain and code export start on Seed. Beta, so prices may change.",
    "publish": {
-    "answer": "Not stated",
-    "text": "Pomela says every app gets its own address, but its pricing page doesn't say whether apps on the free plan can be published. If you move from a paid plan to free, your apps keep working.",
+    "answer": "Yes",
+    "text": "Pomela's pricing page says: \"Your app stays online on the free plan too, so you can wait until you need a change or your own web address.\" Your own domain starts on the paid Seed plan.",
     "source": "https://pomela.app/pricing/",
-    "checked": "2026-12-08"
+    "checked": "2026-12-29"
    }
   },
   {
@@ -397,8 +397,8 @@
    "paid_gbp": 9.39,
    "paid_plan": "Standard, monthly, 100 credits",
    "source": "https://genvibe.pro/pricing",
-   "checked": "2026-12-22",
-   "note": "AI builder for websites, web apps and mobile apps. The free credits are a one-time pool: custom domains, source-code download and Google Play publishing need a paid plan. Standard starts at $12/month for 100 credits and goes up to $139/month for more credits; Pro is $99/month for 1,200 credits. GenVibe's own page shows a welcome offer of 25% off the first month for new accounts that subscribe within 24 hours of signing up, not counted here.",
+   "checked": "2026-12-29",
+   "note": "AI builder for websites, web apps and mobile apps. The free credits are a one-time pool: custom domains, source-code download and Google Play publishing need a paid plan. Standard starts at $12/month for 100 credits and goes up to $139/month for more credits; Pro is $99/month for 1,200 credits and Max is $199/month for 2,500 credits. GenVibe's own page shows a Christmas offer ending 1 January 2027: a year of publishing for $84 (regularly $120), or 25% off the first month on some Standard plans; not counted here.",
    "publish": {
     "answer": "Yes",
     "text": "On a free genvibe.app address, using your 20 free credits. A custom domain needs a paid plan.",
@@ -410,17 +410,17 @@
    "tool": "Mudbase Studio",
    "url": "https://studio.mudbase.dev",
    "source": "https://studio.mudbase.dev/pricing",
-   "free": "300 free credits every month (unused credits don't roll over); live preview and one-click hosting; 1 GB published-site bandwidth a month; full source download; \"Built with Mudbase Studio\" badge",
+   "free": "1,000 free credits every month (unused credits don't roll over); live preview and one-click hosting for 14 days, then $5/mo to keep each site running; 1 GB published-site bandwidth a month; full source download; \"Built with Mudbase Studio\" badge",
    "paid_usd": 5,
    "paid_gbp": 3.91,
    "paid_plan": "Site, monthly ($50 a year), 1,800 credits/month",
-   "checked": "2026-12-22",
-   "note": "AI builder that turns a prompt into an app, can add a backend (sign-in, database, file storage) and publishes at a live URL. Free plan: 300 free credits every month, which don't roll over (on 15 Dec it was 100 credits a day on up to 5 days a month), 1 GB of published-site bandwidth a month (5 GB on 15 Dec), a \"Built with Mudbase Studio\" badge, no custom domain, and a published site with no visitors for 30 days is taken offline until you publish again. Site is $5 a month or $50 a year; Pro from $25 and Business from $50 a month. Free accounts can buy top-up credits. The pricing page also shows the line \"Live free for 14 days, then $5/mo to keep it running\" above the plans, without saying what it applies to.",
+   "checked": "2026-12-29",
+   "note": "AI builder that turns a prompt into an app, can add a backend (sign-in, database, file storage) and publishes at a live URL. Free plan: 1,000 free credits every month, which don't roll over (300 on 22 Dec 2026). The free plan now says sites stay live for 14 days, then cost $5/mo to keep each one running. Free also includes 1 GB of published-site bandwidth a month, a \"Built with Mudbase Studio\" badge and no custom domain. A published site with no visitors for 30 days is taken offline until you publish again. Site is $5 a month or $50 a year; Pro from $25 and Business from $50 a month. Free accounts can buy top-up credits.",
    "publish": {
     "answer": "Yes",
-    "text": "Free includes live preview and one-click hosting on a mudbase.app address, with 1 GB of published-site bandwidth a month and a \"Built with Mudbase Studio\" badge. Your own domain needs a paid plan.",
+    "text": "Free includes live preview and one-click hosting on a mudbase.app address for 14 days; after that, keeping each site running costs $5/mo. Free includes 1 GB of published-site bandwidth a month and a \"Built with Mudbase Studio\" badge. Your own domain needs a paid plan.",
     "source": "https://studio.mudbase.dev/pricing",
-    "checked": "2026-12-22"
+    "checked": "2026-12-29"
    }
   },
   {
@@ -431,7 +431,7 @@
    "paid_usd": 19,
    "paid_gbp": 14.87,
    "paid_plan": "Creator Starter, monthly ($190 a year), 475 credits/month",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "AI builder from NEO AI that turns a description into a website or app. The free plan is a one-time trial (170 credits, one public project), not a monthly allowance, and free sites carry a \"Made with Lili Kod\" badge. Creator Starter is $19 a month or $190 a year and adds private projects and 1 custom domain; Creator Pro is $39 a month. Prices in USD, excluding taxes.",
    "publish": {
     "answer": "Yes",
@@ -448,7 +448,7 @@
    "paid_usd": 10,
    "paid_gbp": 7.83,
    "paid_plan": "Starter, monthly, 1M credits/month, 1 published project, custom domain",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "note": "AI builder that turns a prompt into a full-stack website or web app, with hosting, a database and sign-in included. Free keeps one project live at a time on a Macaly domain; to put a different project live you unpublish the current one first. Starter is $10 a month and adds a custom domain. Pro is $30 (5 published projects, 10M credits), Max $90 and Royal $180 a month. Macaly's pricing page shows a Christmas offer of 2x credits in the first month, not counted here. Prices exclude tax.",
    "publish": {
     "answer": "Yes",
@@ -463,9 +463,9 @@
    "source": "https://www.zite.com/pricing",
    "free": "Free forever: 50 credits a month, 10 AI messages a day, unlimited apps and users, 1 workspace, 5,000 database records, 1,000 workflow runs a month",
    "paid_usd": 20,
-   "paid_gbp": 15.65,
+   "paid_gbp": 15.66,
    "paid_plan": "Pro, per month billed yearly ($25 billed monthly), 100 credits/month",
-   "checked": "2026-12-22",
+   "checked": "2026-12-29",
    "billing": "annual",
    "note": "AI builder for business apps such as internal tools, client portals and forms, from Restly. The pricing page opens on yearly billing: Pro is $20 a month billed annually ($240 a year), or $25 billed monthly; Business is $75 a month billed annually, or $89 monthly. Free plan apps carry Zite branding, which Pro removes. Credits are used for building with AI, the database agent, AI fields and emails sent from apps; visitors to published apps don't use credits.",
    "publish": {
@@ -474,6 +474,41 @@
     "source": "https://www.zite.com/pricing",
     "checked": "2026-12-22"
    }
+  },
+  {
+   "tool": "Mythex",
+   "url": "https://mythex.ai",
+   "source": "https://mythex.ai/pricing",
+   "free": "5 credits a day to build (up to 30 a month) + 10 Cloud credits a month; up to 3 published apps on mythex.app addresses, with a Mythex badge; no credit card",
+   "paid_usd": 25,
+   "paid_gbp": 19.57,
+   "paid_plan": "Pro, monthly ($20.83/mo billed yearly), 100 credits/month",
+   "checked": "2026-12-29",
+   "note": "AI builder for web apps, websites and mobile apps, by chatting with AI, with a live preview and database. Free code can be viewed but not edited; editing and exporting code need Pro. Pro is $25 a month (shown as a discounted price from $36), or $20.83 a month billed yearly ($250 a year). Business is $50 a month. Published apps pause when the credit balance runs out, on Free and Pro.",
+   "publish": {
+    "answer": "Yes",
+    "text": "Free publishes up to 3 apps on mythex.app addresses, with a Mythex badge. Free includes 10 Cloud credits a month for hosting; published apps pause if credits run out. A custom domain needs Pro.",
+    "source": "https://mythex.ai/pricing",
+    "checked": "2026-12-29"
+   }
+  },
+  {
+   "tool": "VULK",
+   "url": "https://vulk.dev",
+   "source": "https://vulk.dev/pricing",
+   "free": "100 credits, once (a one-off pot, not monthly); basic model; websites and apps with a backend; publish to vulk.space; full source code export",
+   "paid_usd": 19.99,
+   "paid_gbp": 14.99,
+   "paid_plan": "Builder, monthly (VULK's UK price £14.99), 1,000 credits/month",
+   "checked": "2026-12-29",
+   "note": "AI builder for websites and full-stack web apps, with a built-in database and sign-in. The free plan's 100 credits are given once and don't renew. Paid plans start at Builder, £14.99 a month in the UK ($19.99 plus VAT in the US), which adds monthly credits, custom domains and iOS and Android app builds; Pro is £29.99 and Max £149 a month in the UK.",
+   "publish": {
+    "answer": "Yes",
+    "text": "Free deploys to a vulk.space address with SSL. A custom domain needs Builder or higher.",
+    "source": "https://vulk.dev/pricing",
+    "checked": "2026-12-29"
+   },
+   "gbp_native": true
   }
  ],
  "changelog": [
@@ -715,6 +750,36 @@
    "date": "2026-12-22",
    "tool": "FreeTierWatch",
    "change": "Exchange rate updated to 1 USD = 0.7825 GBP (was 0.7776); £ prices on US-priced tools move by about 0.6%. No tool changed its dollar prices this week.",
+   "source": "https://open.er-api.com/v6/latest/USD"
+  },
+  {
+   "date": "2026-12-29",
+   "tool": "Mudbase Studio",
+   "change": "The free plan now gives 1,000 free credits every month (300 on 22 Dec). The free plan also now says: \"Sites stay live for 14 days, then $5/mo to keep each one running\". Site is still $5 a month or $50 a year.",
+   "source": "https://studio.mudbase.dev/pricing"
+  },
+  {
+   "date": "2026-12-29",
+   "tool": "Pomela",
+   "change": "Pomela's pricing page now says explicitly that your app stays online on the free plan too. Free is still 150 credits a month, and Seed is still $10 a month.",
+   "source": "https://pomela.app/pricing/"
+  },
+  {
+   "date": "2026-12-29",
+   "tool": "Mythex",
+   "change": "Added to the tracker: free plan with 5 credits a day (up to 30 a month), 10 Cloud credits a month and up to 3 published apps. Paid plans start at Pro, $25 a month.",
+   "source": "https://mythex.ai/pricing"
+  },
+  {
+   "date": "2026-12-29",
+   "tool": "VULK",
+   "change": "Added to the tracker: free plan with 100 credits, given once, and publishing on vulk.space. Paid plans start at Builder, £14.99 a month in the UK.",
+   "source": "https://vulk.dev/pricing"
+  },
+  {
+   "date": "2026-12-29",
+   "tool": "FreeTierWatch",
+   "change": "Exchange rate updated to 1 USD = 0.7828 GBP (was 0.7825). No tool changed its regular paid prices this week.",
    "source": "https://open.er-api.com/v6/latest/USD"
   }
  ]

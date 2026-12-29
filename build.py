@@ -105,6 +105,9 @@ FAQ_OVERRIDE={"Replit":"No, not any more. Replit Support said on 4 Dec 2026 that
 LOV_CHK=dlong(by["Lovable"]["checked"])
 FAQ_OVERRIDE["Lovable"]=(f"Yes. Lovable's free plan gives 5 build credits a day, up to 30 a month, plus 20 Cloud credits and 1 connector credit a month, "
     f"with unlimited workspace members. Apps publish on a lovable.app address; a custom domain needs a paid plan. Pro is £22 a month on Lovable's UK pricing page ($25 in the US). Checked {LOV_CHK}.")
+# Emergent (hub #370, Caroline's OK 28 Dec 2026)
+FAQ_OVERRIDE["Emergent"]="Yes, but only to try. You get 10 credits on your first day. They're one-off and don't refresh each month."
+PUB_OVERRIDE={"Emergent":"No. Emergent's help centre says publishing to a live URL needs a paid Publish of at least 50 credits."}
 # Short free-plan text for the home "best free plan" FAQ answer (falls back to the full free text)
 FREE_SHORT={"Replit":"No free plan now (Starter closed, 3-day Core trial instead)"}
 # "Checked" wording for a group of tools: one date if they match, else the usual date plus the odd ones out
@@ -198,7 +201,9 @@ open("index.html","w").write(h)
 # Optional extra content for single tool pages (title/desc override, extra HTML under the main box, extra FAQs).
 # Other tool pages are unchanged. Antigravity facts from antigravity.google/pricing and Google's UK plans page (check date from data.json).
 AG_SRC="https://antigravity.google/pricing"; GOO_UK="https://one.google.com/intl/en_gb/about/google-ai-plans/"
+AIS_LINK='<p><a href="/google-ai-studio/">Is Google AI Studio free?</a></p>'  # hub #369: internal link to /google-ai-studio/
 TOOL_EXTRA={"Google Antigravity":{
+ "rel":AIS_LINK,
  # Title retitled 21 Dec 2026 (hub #339); the H1 keeps the old wording on purpose.
  "title":"Google Antigravity pricing: free tier limits, Pro £18.99 a month",
  "h1":"Google Antigravity Pricing UK: Free Plan, Pro £18.99 a Month",
@@ -219,13 +224,15 @@ TOOL_EXTRA={"Google Antigravity":{
        ("Is there a separate Antigravity subscription?","No. Higher Antigravity limits come with a Google AI plan: Google AI Pro (£18.99/month in the UK) or Google AI Ultra (from £79.99/month in the UK)."),
        ("Can I use Antigravity Pro with a work Google account?","No. Google says Google AI Pro and Ultra plans require a personal Google Account, so Workspace work accounts can't use them. Work accounts can pay as you go through Google Cloud or use Gemini Enterprise instead.")]},
  # Windsurf renamed to Devin Desktop (devin.ai/desktop, checked 30 Nov 2026); keep the /windsurf/ URL for "windsurf pricing" searches.
- # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); figures from emergent.sh/pricing and help.emergent.sh, checked 22 Dec 2026.
+ # Emergent: SEO quick win approved 30 Nov 2026 (hub #223); meta description and FAQ from hub #370 (Caroline's OK 28 Dec 2026). Figures from emergent.sh/pricing and help.emergent.sh, checked 29 Dec 2026.
  "Emergent":{
  "title":"Is Emergent free? Free credits, publishing and price in £",
- "desc":f"Yes, Emergent has a free plan with 10 credits on your first day, but a live app takes at least 50 credits. Standard is $20 (about {G(20)}) a month.",
+ "desc":f"Is Emergent free? You get 10 one-off credits on day one, not monthly. Standard is $20/mo (about {G(20)}) for 100 credits. Free can't publish a live app.",
  "lead":f"Yes, Emergent is free to start: you get 10 credits on your first day. The cheapest paid plan, Standard, costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Your free credits won't cover publishing a live app, which Emergent says takes at least 50 credits.",
  "qa":[("How much does Emergent cost?",f"Free gives 10 credits on your first day. Standard costs $20 a month (about {G(20)}), or $17 a month billed yearly (about {G(17)}), with 100 credits. Pro costs $200 a month (about {G(200)}), or $167 a month billed yearly (about {G(167)}). Checked {dlong(by["Emergent"]["checked"])}."),
-       ("Is Emergent cheaper if I pay yearly?",f"Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked {dlong(by["Emergent"]["checked"])}.")]},
+       ("Is Emergent cheaper if I pay yearly?",f"Yes. Standard is $20 a month billed monthly or $17 a month billed yearly, with 100 credits. You can also buy extra credits. Checked {dlong(by["Emergent"]["checked"])}."),
+       ("How much does Emergent cost in the UK?",f"Standard is $20 a month, about {G(20)}, or $17 a month billed yearly. It includes 100 credits, and you can buy more."),
+       ("Does Emergent have a trial?","The pricing page shows Standard at $1 for 7 days, then $20 a month.")]},
  "Windsurf":{
  "title":f"Windsurf (now Devin Desktop) free plan & price in £ ({month(by['Windsurf']['checked'])})",
  "desc":f"Windsurf is now Devin Desktop. Free plan: light agent quota, unlimited Tab completions and inline edits. Pro is $20 (about {G(20)})/month. Checked {dlong(by['Windsurf']['checked'])}."},
@@ -242,13 +249,24 @@ TOOL_EXTRA={"Google Antigravity":{
  "Bubble":{
  "title":"Is Bubble free? Free plan limits, live apps and price in £",
  "desc":f"Yes, Bubble has a free plan with 500 AI credits a month, but it is a development version only: a live app needs Starter, $39 (about {G(39)}) a month."},
+ # Glide and GenVibe (hub #369): answer-first titles; the H1 follows the title.
+ "Glide":{
+ "title":"Is Glide free? Free plan limits, publishing and price in £",
+ "desc":f"Yes, Glide has a free plan for 10 projects and 2 team members, but no published apps. Publishing needs Basic, $25 (about {G(25)}) a month.",
+ "qa":[("Does this page cover Glide Classic?","No. The prices on this page are for GlideOS plans; Glide Classic has separate pricing.")]},
+ "GenVibe":{
+ "title":"Is GenVibe free? Free credits, hosting and price in £",
+ "desc":f"Yes, GenVibe starts free with 20 credits, a one-off pot with no card. Standard starts at $12 (about {G(12)}) a month for 100 credits.",
+ "qa":[("Which GenVibe plan lets me publish to Google Play?",f"Google Play publishing needs a paid plan. Standard starts at $12 (about {G(12)}) a month for 100 credits; it also adds a custom domain and source-code download.")]},
+ "Cursor":{"rel":AIS_LINK},
  # Google AI Studio (hub #297): only facts already in data.json for this tool.
  "Google AI Studio":{
  "title":"Is Google AI Studio free? Free quota and AI Pro price in £",
  "desc":f"Yes. Google AI Studio's Build mode is free with a quota that resets daily. Google AI Pro (£18.99 a month in the UK) raises the limits. Checked {dlong(by['Google AI Studio']['checked'])}.",
  "lead":"Yes, Google AI Studio is free to use. Build mode is free with a modest daily quota that resets every day, for web and Android apps. There is no separate AI Studio plan: Google AI Pro, at £18.99 a month in the UK, gives higher daily AI Studio quotas.",
  "qa":[("Is there a paid Google AI Studio plan?",f"No. There is no separate AI Studio plan. Google AI Pro gives higher daily AI Studio quotas, at £18.99 a month in the UK (Google's own UK price; $19.99 in the US). Checked {dlong(by['Google AI Studio']['checked'])}."),
-       ("Does the Google AI Studio free quota reset?","Yes. Build mode's free quota resets daily.")]},
+       ("Does the Google AI Studio free quota reset?","Yes. Build mode's free quota resets daily."),
+       ("Is Google AI Studio still free?",f"Yes. Checked on {dlong(by['Google AI Studio']['checked'])}, Build mode is free with a modest daily quota that resets daily. Google AI Pro (£18.99 a month in the UK) gives higher limits.")]},
  # Softr pricing page (all from softr.io/pricing "Plans at a glance"; dates from data.json, £ from data.json fx via G()).
  "Softr":{
  "title":f"Softr pricing in £ ({month(by['Softr']['checked'])}): free plan, Basic, Pro and Business",
@@ -280,14 +298,14 @@ for t in T:
     desc=X.get("desc") or tool_desc(t)
     pl={"@context":"https://schema.org","@type":"WebPage","name":title,"url":f"{SITE}/{s}/","dateModified":t["checked"],"description":desc,
         "isPartOf":{"@type":"WebSite","name":"FreeTierWatch","url":SITE+"/"}}
-    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+([(f'Can I publish {"an" if t["tool"][0] in "AEIOU" else "a"} {t["tool"]} app for free?',pub_txt(t))] if t.get("publish") else [])+X.get("qa",[])
+    tqa=[(f'Is {t["tool"]} free?',faqa(t["tool"])),(f'How much is {t["tool"]} in pounds?',gbpa(t))]+([(f'Can I publish {"an" if t["tool"][0] in "AEIOU" else "a"} {t["tool"]} app for free?' if t["tool"] not in PUB_OVERRIDE else f'Can I publish an app on {t["tool"]}\'s free plan?',PUB_OVERRIDE.get(t["tool"]) or pub_txt(t))] if t.get("publish") else [])+X.get("qa",[])
     crumbs={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"FreeTierWatch","item":SITE+"/"},
         {"@type":"ListItem","position":2,"name":t["tool"],"item":f"{SITE}/{s}/"}]}
     cmp=f'<p><a href="/{CMP_SLUG}/">Compare Lovable, Bolt and Replit side by side</a></p>' if t["tool"] in CMP else (CODE_LINK if t["tool"] in CODE else "")
     extra=(f'<section class="box"><h2>FAQ</h2>'+"".join(f'<h3>{E(q)}</h3><p>{E(a)}</p>' for q,a in tqa)+'</section>\n'
            '<section class="box"><h2>Other free plans to compare</h2><ul>'
-           +"".join(f'<li><a href="/{slug(o["tool"])}/">{E(o["tool"])} free plan</a></li>' for o in others(t))+f'</ul>{cmp}</section>')
+           +"".join(f'<li><a href="/{slug(o["tool"])}/">{E(o["tool"])} free plan</a></li>' for o in others(t))+f'</ul>{cmp}{X.get("rel","")}</section>')
     # affiliate link (only tools with aff_url), with a disclosure on the same page
     # The disclosure goes before the link (Base44 affiliate terms 4.8, hub #338)
     aff=(f'\n<p class="note">Affiliate link: if you sign up through it, FreeTierWatch may earn a commission at no extra cost to you. That never changes what\'s on this page.</p>'
@@ -386,7 +404,8 @@ def code_cheapest(CT,cchk):
 code_chk=make_cmp(CODE,CODE_SLUG,"Free AI coding tools: Cursor, Windsurf, Copilot",
     "Free plans of 5 AI coding tools side by side (Cursor, Windsurf, GitHub Copilot, Kiro, Antigravity), with the cheapest paid plan in £ and $.",
     [("Which free AI coding tool is cheapest to upgrade?",code_cheapest)],
-    h1_base="Free AI coding tools compared: Cursor, Windsurf, GitHub Copilot, Kiro and Antigravity")
+    h1_base="Free AI coding tools compared: Cursor, Windsurf, GitHub Copilot, Kiro and Antigravity",
+    note_html='\n'+AIS_LINK)
 # --- /firebase-studio-alternatives/ (Firebase Studio sunset; facts from FB_SRC, checked 16 Nov 2026)
 FB_SRC="https://firebase.google.com/docs/studio/get-started"
 FB=[("Google AI Studio","Google's suggested move for web-based, prompt-based prototyping."),
@@ -465,7 +484,7 @@ g_md=open("free-builder-guide.md").read()
 _PO={"Yes":0,"No":1,"Not stated":2,"No hosting":3}
 g_md=g_md.replace("{{PUBLISH_TABLE}}","| Tool | Publish free? | Details |\n|---|---|---|\n"+"\n".join(
     f'| **{t["tool"]}** | {t["publish"]["answer"]} | {t["publish"]["text"].replace("|","/")} |' for t in sorted((t for t in T if t.get("publish")),key=lambda t:(_PO.get(t["publish"]["answer"],9),t["tool"].lower())))); g_h1=re.match(r"# (.+)",g_md).group(1); g_md=g_md.split("\n",1)[1]
-G_CHECKED="2026-12-22"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
+G_CHECKED="2026-12-29"  # date the guide's figures were checked; bump when free-builder-guide.md is refreshed
 g_title=f"{g_h1} ({month(G_CHECKED)})"
 g_desc="A practical one-page guide to picking a free AI app builder or coding tool, with publish limits and £ prices. Checked "+dlong(G_CHECKED)+"."
 g_pl={"@context":"https://schema.org","@type":"WebPage","name":g_title,"url":f"{SITE}/{GUIDE_SLUG}/","dateModified":G_CHECKED,"description":g_desc,
@@ -590,7 +609,9 @@ if "--pdf" in sys.argv:
     PUBCLS={"Yes":"yes","No":"no"}
     # Shorter free-plan text for the PDF only, so the main table fits page 1. Same facts as data.json: update both together.
     PDF_FREE={"Google Antigravity":"App, mobile, CLI, IDE extensions and Python SDK; weekly agent quota; Gemini Helium and Gemini Hydrogen",
-              "Mudbase Studio":"300 credits/month (no rollover); one-click hosting, 1 GB bandwidth/month; source download; badge",
+              "Mudbase Studio":"1,000 credits/month (no rollover); free hosting for 14 days, then $5/mo per site; 1 GB bandwidth/month; badge",
+              "Mythex":"5 credits/day (up to 30/month) + 10 Cloud credits/month; up to 3 published apps; badge; no card",
+              "VULK":"100 credits, once; basic model; apps with a backend; publish to vulk.space; code export",
               "Macaly":"1M credits/month; 1 published project on a Macaly domain; 1 GB traffic; no card",
               "Zite":"50 credits/month, 10 AI messages/day; unlimited apps and users; 5,000 database records",
               "GenVibe":"20 credits to start (one-off), no card; web and mobile apps; hosting on a genvibe.app address",
